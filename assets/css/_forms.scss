@@ -1,0 +1,55 @@
+@mixin dark-input {
+  height: auto;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: $white;
+  background-color: $surface-input;
+  border: 1px solid rgba($white, 0.12);
+  border-radius: 8px;
+  box-shadow: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &::placeholder {
+    color: rgba($white, 0.45);
+  }
+
+  &:focus {
+    background-color: lighten($surface-input, 2%);
+    border-color: rgba($amber, 0.65);
+    box-shadow: 0 0 8px rgba($amber, 0.25);
+  }
+}
+
+@mixin amber-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  padding: 12px 32px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: $white;
+  background: linear-gradient(180deg, $amber 0%, $amber-dark 100%);
+  border: 1px solid $amber;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba($amber, 0.25);
+  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    background: linear-gradient(180deg, $amber-light 0%, #ea580c 100%);
+    box-shadow: 0 6px 18px rgba($amber, 0.38);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+@mixin dark-card {
+  background: $surface-deep;
+  border: 1px solid rgba($amber, 0.22);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgba($black, 0.45);
+}
