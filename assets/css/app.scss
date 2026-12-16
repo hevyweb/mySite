@@ -117,7 +117,6 @@ $border-color-dark: $line;
     }
 }
 
-.box-container,
 .user-form-body {
     width: 340px;
     max-width: 100%;
@@ -509,6 +508,59 @@ $border-color-dark: $line;
 .form_validation_error {
     font-weight: bold;
     font-size: 12px;
+}
+
+.article-tabs {
+    gap: 4px;
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        height: 100%;
+        background-color: $surface;
+        border-color: $line $line transparent;
+
+        img {
+            width: 24px;
+        }
+    }
+
+    .nav-link.active {
+        background-color: $surface-card;
+        border-color: $line $line $surface-card;
+    }
+
+    .nav-link-missing {
+        color: $text-soft;
+        cursor: default;
+
+        img {
+            opacity: 0.6;
+        }
+    }
+
+    .add-translation {
+        line-height: 1;
+        color: $status-success;
+
+        &:hover {
+            color: lighten($status-success, 12%);
+        }
+    }
+}
+
+.article-editor {
+    padding: 2rem;
+    background-color: $surface-card;
+    border: 1px solid $line;
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+
+    img {
+        margin-bottom: 1rem;
+        border-radius: 8px;
+    }
 }
 
 #article-form-update {

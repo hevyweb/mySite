@@ -19,14 +19,14 @@
         </div>
         <div id="article-form-update" data-url="{{ url('article-form-update', {'id': translation.id}) }}"></div>
         <div class="tabs">
-            <ul class="nav nav-tabs">
+            <ul class="nav nav-tabs article-tabs">
                 {% for locale in app_locales %}
                     {% include 'article/__locale_tab.html.twig' %}
                 {% endfor %}
             </ul>
         </div>
-        <div class="box-container">
-            {{ form_start(form, {attr: {'class': 'form-inline'}}) }}
+        <div class="article-editor">
+            {{ form_start(form) }}
             <div class="row">
                 <div class="col-lg-8">
                     {{ form_row(form.translation.title) }}
@@ -47,7 +47,7 @@
                         <div class="form-check flex-fill form-switch mt-2 mb-2 p-0">
                             {{ form_row(form.translation.draft) }}
                         </div>
-                        <div class="align-right flex-fill mt-2 text-end">
+                        <div class="flex-fill mt-2 text-end">
                             <button type="submit" class="btn btn-primary">{{ submit }}</button>
                         </div>
                     </div>
