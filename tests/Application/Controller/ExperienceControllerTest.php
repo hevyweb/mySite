@@ -81,7 +81,7 @@ class ExperienceControllerTest extends AbstractApplicationTestCase
         $this->client->request('GET', $this->router->generate('experience-list'));
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('table#experience-table');
-        $this->assertSelectorTextContains('h2', 'Experiences');
+        $this->assertSelectorTextContains('.section-header h1', 'Experiences');
 
         $crawler = $this->client->getCrawler();
         $rows = $crawler->filter('table#experience-table tbody tr');
@@ -92,7 +92,7 @@ class ExperienceControllerTest extends AbstractApplicationTestCase
     {
         $this->client->request('GET', $this->router->generate('experience-create'));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Add working place');
+        $this->assertSelectorTextContains('.section-header h1', 'Add working place');
         $this->assertSelectorExists('form[name="experience"]');
     }
 

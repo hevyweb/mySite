@@ -13,7 +13,7 @@ class MessageControllerTest extends AbstractApplicationTestCase
         $this->logInAdmin();
         $this->client->request('GET', $this->router->generate('message-list'));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Messages');
+        $this->assertSelectorTextContains('.section-header h1', 'Messages');
     }
 
     public function testMessageView(): void
@@ -27,7 +27,7 @@ class MessageControllerTest extends AbstractApplicationTestCase
 
         $this->client->request('GET', $this->router->generate('message-view', ['id' => $message->getId()]));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', $message->getSubject());
+        $this->assertSelectorTextContains('.section-header h1', $message->getSubject());
 
         $em->refresh($message);
         $this->assertTrue($message->isSeen());

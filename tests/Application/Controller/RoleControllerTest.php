@@ -11,7 +11,7 @@ class RoleControllerTest extends AbstractApplicationTestCase
         $this->logInAdmin();
         $this->client->request('GET', $this->router->generate('role-list'));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Roles');
+        $this->assertSelectorTextContains('.section-header h1', 'Roles');
         $this->assertSelectorExists('table');
     }
 

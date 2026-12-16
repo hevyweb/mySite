@@ -11,7 +11,7 @@ class DashboardControllerTest extends AbstractApplicationTestCase
         $this->logInAdmin();
         $this->client->request('GET', $this->router->generate('admin-dashboard'));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Admin panel');
+        $this->assertSelectorTextContains('.section-header h1', 'Admin panel');
     }
 
     public function testDashboardAccessDeniedForRegularUser(): void

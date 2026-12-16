@@ -13,7 +13,7 @@ class PageControllerTest extends AbstractApplicationTestCase
         $this->logInAdmin();
         $this->client->request('GET', $this->router->generate('page-list'));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Page content');
+        $this->assertSelectorTextContains('.section-header h1', 'Page content');
     }
 
     public function testPageCreate(): void

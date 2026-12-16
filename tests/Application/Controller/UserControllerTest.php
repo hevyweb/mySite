@@ -263,7 +263,7 @@ class UserControllerTest extends AbstractApplicationTestCase
         $this->logInAdmin();
         $this->client->request('GET', $this->router->generate('user-list'));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Users');
+        $this->assertSelectorTextContains('.section-header h1', 'Users');
         $this->assertSelectorExists('table.table');
     }
 
@@ -272,7 +272,7 @@ class UserControllerTest extends AbstractApplicationTestCase
         $this->logInAdmin();
         $this->client->request('GET', $this->router->generate('user-list', ['search' => 'user']));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Users');
+        $this->assertSelectorTextContains('.section-header h1', 'Users');
         $this->assertSelectorExists('table.table');
     }
 

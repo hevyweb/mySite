@@ -25,7 +25,7 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $this->client->request('GET', '/administrator/necropolis/graves');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Graves');
+        $this->assertSelectorTextContains('.section-header h1', 'Graves');
     }
 
     public function testCreate(): void
@@ -35,7 +35,7 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $crawler = $this->client->request('GET', '/administrator/necropolis/grave/create');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Add grave details');
+        $this->assertSelectorTextContains('.section-header h1', 'Add grave details');
 
         $form = $crawler->selectButton('Create')->form();
 
@@ -96,7 +96,7 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $crawler = $this->client->request('GET', '/administrator/necropolis/grave/'.$grave->getId());
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Update grave details');
+        $this->assertSelectorTextContains('.section-header h1', 'Update grave details');
 
         $form = $crawler->selectButton('Update')->form();
 
@@ -229,7 +229,7 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $this->client->request('GET', '/administrator/grave/'.$grave->getId().'/photos');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Image'); // Matches translated title in controller
+        $this->assertSelectorTextContains('.section-header h1', 'Image'); // Matches translated title in controller
     }
 
     public function testPhotosCreate(): void

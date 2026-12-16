@@ -56,7 +56,7 @@ class ArticleControllerTest extends AbstractApplicationTestCase
         $this->logInAdmin();
         $this->client->request('GET', $this->router->generate('article-list'));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Articles');
+        $this->assertSelectorTextContains('.section-header h1', 'Articles');
         $this->assertSelectorExists('table');
     }
 
@@ -78,7 +78,7 @@ class ArticleControllerTest extends AbstractApplicationTestCase
         $this->logInAdmin();
         $this->client->request('GET', $this->router->generate('article-create'));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Create an article');
+        $this->assertSelectorTextContains('.section-header h1', 'Create an article');
         $this->assertSelectorExists('form[name="form"]');
     }
 
@@ -132,7 +132,7 @@ class ArticleControllerTest extends AbstractApplicationTestCase
             'locale' => $translation->getLocale(),
         ]));
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Update an article');
+        $this->assertSelectorTextContains('.section-header h1', 'Update an article');
         $this->assertSelectorExists('form[name="form"]');
         $this->assertInputValueSame('form[translation][title]', $translation->getTitle());
     }
@@ -255,7 +255,7 @@ class ArticleControllerTest extends AbstractApplicationTestCase
         ]));
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h2', 'Update an article');
+        $this->assertSelectorTextContains('.section-header h1', 'Update an article');
     }
 
     public function testArticleUpdateNoTranslation(): void
