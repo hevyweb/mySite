@@ -183,6 +183,56 @@ class ArticleControllerTest extends AbstractApplicationTestCase
         $this->assertCount(1, $updatedArticle->getTags());
     }
 
+    public function testArticleCreateRequiresImage(): void
+    {
+        $this->logInAdmin();
+        $crawler = $this->client->request('GET', $this->router->generate('article-create'));
+        $this->assertSelectorExists('input[name="form[translation][image]"][required]');
+
+        $form = $crawler->selectButton('Save')->form();
+        $form->setValues([
+            'form[translation][title]' => 'No Image Title',
+            'form[article][slug]' => 'no-image-slug',
+            'form[translation][body]' => 'Body.',
+            'form[translation][locale]' => 'en',
+            'form[article][tags]' => 'tag',
+            'form[translation][preview]' => 'Preview.',
+        ]);
+        $this->client->submit($form);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('.form_validation_error', 'This value should not be blank.');
+        $this->assertNull($this->entityManager->getRepository(Article::class)->findOneBySlug('no-image-slug'));
+    }
+
+    public function testArticleUpdateWithoutImageKeepsExistingImage(): void
+    {
+        $this->logInAdmin();
+        /** @var Article $article */
+        $article = $this->entityManager->getRepository(Article::class)->findOneBySlug('test_slug');
+        $originalImage = $article->getArticleTranslation('en')->getImage();
+
+        $crawler = $this->client->request('GET', $this->router->generate('article-edit', [
+            'slug' => 'test_slug',
+            'locale' => 'en',
+        ]));
+        $this->assertSelectorExists('input[name="form[translation][image]"]:not([required])');
+
+        $form = $crawler->selectButton('Update')->form();
+        $form->setValues([
+            'form[translation][title]' => 'Title Without New Image',
+        ]);
+        $this->client->submit($form);
+
+        $this->assertResponseRedirects($this->router->generate('article-list'));
+
+        $this->entityManager->clear();
+        /** @var Article $updatedArticle */
+        $updatedArticle = $this->entityManager->getRepository(Article::class)->findOneBySlug('test_slug');
+        $this->assertEquals('Title Without New Image', $updatedArticle->getArticleTranslation('en')->getTitle());
+        $this->assertEquals($originalImage, $updatedArticle->getArticleTranslation('en')->getImage());
+    }
+
     public function testArticleUpdateNotFound(): void
     {
         $this->logInAdmin();

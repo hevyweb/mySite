@@ -18,6 +18,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -72,30 +73,45 @@ class ArticleTranslationType extends AbstractType
                     'class' => 'form-check-label',
                 ],
             ])
+        ;
+
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, $this->buildImage(...));
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, $this->buildLocale(...));
+    }
+
+    private function buildImage(FormEvent $event): void
+    {
+        /** @var ArticleTranslation $articleTranslation */
+        $articleTranslation = $event->getData();
+        $required = null === $articleTranslation->getId();
+
+        $constraints = [
+            new Image(),
+            new File([
+                'mimeTypes' => [
+                    'image/jpeg',
+                    'image/jpg',
+                    'image/png',
+                    'image/gif',
+                    'image/bmp',
+                ],
+                'mimeTypesMessage' => $this->translator->trans('Please upload valid image. Support formats jpg, jpeg, png, gif, bmp'),
+            ]),
+        ];
+        if ($required) {
+            $constraints[] = new NotBlank();
+        }
+
+        $event->getForm()
             ->add('image', FileType::class, [
                 'label' => $this->translator->trans('Image', [], 'article'),
                 'mapped' => false,
-                'required' => true,
-                'constraints' => [
-                    new Image(),
-                    new File([
-                        'mimeTypes' => [
-                            'image/jpeg',
-                            'image/jpg',
-                            'image/png',
-                            'image/gif',
-                            'image/bmp',
-                        ],
-                        'mimeTypesMessage' => $this->translator->trans('Please upload valid image. Support formats jpg, jpeg, png, gif, bmp'),
-                    ]),
-                ],
+                'required' => $required,
+                'constraints' => $constraints,
                 'attr' => [
                     'class' => 'form-control',
                 ],
-            ])
-        ;
-
-        $builder->addEventListener(FormEvents::PRE_SET_DATA, $this->buildLocale(...));
+            ]);
     }
 
     private function buildLocale(FormEvent $event): void
