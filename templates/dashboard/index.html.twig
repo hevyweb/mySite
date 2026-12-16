@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 {% block content %}
     {% set breadcrumbs = [{title: 'Admin panel' | trans([], 'dashboard')}] %}
-    {% include 'common/breadcrumbs.html.twig' with breadcrumbs %}
+    {% include 'common/breadcrumbs.html.twig' %}
     <div class="dashboard">
         <div class="section-header text-center row">
             <h2>{{ title }}</h2>

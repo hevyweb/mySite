@@ -1,5 +1,5 @@
 parameters:
-    registration_enabled: '%env(REGISTRATION_ENABLED)%'
+    registration_enabled: '%env(bool:REGISTRATION_ENABLED)%'
     locale: '%env(DEFAULT_LOCALE)%'
     app_locales:
         - '%env(DEFAULT_LOCALE)%'

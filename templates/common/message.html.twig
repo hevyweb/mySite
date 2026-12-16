@@ -1,20 +1,40 @@
-<div class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-    <div class="toast-header d-flex justify-content-between">
-        <strong class="mr-auto">
-            {% if (type == 'error') %}
-                <i class="fa-solid fa-triangle-exclamation alert-danger"></i> {% trans %}Error{% endtrans %}
-            {% else %}
-                <i class="fa-solid fa-circle-info alert-success"></i> {% trans %}Successfully completed{% endtrans %}
-            {% endif %}
-        </strong>
-        <button type="button" class="ml-auto btn-sm btn btn-danger close flash-close" data-dismiss="toast" aria-label="{% trans %}Close{% endtrans %}">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-    <div class="toast-body">
-        {{ message }}
-    </div>
-    <div class="d-flex justify-content-center">
-        <button class="btn flash-close mb-3">{% trans %}Ok{% endtrans %}</button>
+{% set is_error = (type == 'error') %}
+<div class="site-toast-backdrop">
+    <div class="toast site-toast {{ is_error ? 'site-toast--error' : 'site-toast--success' }}"
+         role="alert"
+         aria-live="assertive"
+         aria-atomic="true">
+        <div class="toast-header d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2 site-toast__title">
+                <span class="site-toast__icon" aria-hidden="true">
+                    {% if is_error %}
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    {% else %}
+                        <i class="fa-solid fa-circle-check"></i>
+                    {% endif %}
+                </span>
+                <strong>
+                    {% if is_error %}
+                        {% trans %}Error{% endtrans %}
+                    {% else %}
+                        {% trans %}Successfully completed{% endtrans %}
+                    {% endif %}
+                </strong>
+            </div>
+            <button type="button"
+                    class="btn-close btn-close-white flash-close"
+                    data-dismiss="toast"
+                    data-bs-dismiss="toast"
+                    aria-label="{% trans %}Close{% endtrans %}">
+            </button>
+        </div>
+        <div class="toast-body">
+            {{ message }}
+        </div>
+        <div class="toast-footer d-flex justify-content-end">
+            <button type="button" class="btn site-btn-primary flash-close" data-dismiss="toast" data-bs-dismiss="toast">
+                {% trans %}Ok{% endtrans %}
+            </button>
+        </div>
     </div>
 </div>

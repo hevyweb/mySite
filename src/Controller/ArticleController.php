@@ -127,7 +127,7 @@ class ArticleController extends AbstractController
             $this->cloneImage($articleTranslation, $newArticleTranslation);
         } catch (FileException $e) {
             $this->logger->error($e->getMessage());
-            $this->addFlash(self::ERROR, $this->translator->trans('Error occurred. Not able to copy the image.'));
+            $this->addFlash(self::ERROR, $this->translator->trans('Error occurred. Not able to copy the image.', [], 'article'));
 
             return $this->redirectToRoute('article-edit', [
                 'slug' => $articleTranslation->getArticle()->getSlug(),
@@ -188,7 +188,11 @@ class ArticleController extends AbstractController
 
     public function delete(Request $request): Response
     {
-        $ids = $this->arrayService->getIntegerIds($request->get('id'));
+        if (!$this->isCsrfTokenValid('delete-article', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $ids = $this->arrayService->getIntegerIds($request->request->all()['id'] ?? null);
         if (count($ids)) {
             $articles = $this->entityManager->getRepository(Article::class)->findBy(['id' => $ids]);
             if (count($articles)) {

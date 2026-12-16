@@ -155,7 +155,8 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
 
         $this->logInAdmin();
 
-        $this->client->request('GET', '/administrator/necropolis/grave/'.$grave->getId().'/delete');
+        $token = $this->getCsrfToken('/administrator/necropolis/graves');
+        $this->client->request('POST', '/administrator/necropolis/grave/'.$grave->getId().'/delete', ['_token' => $token]);
 
         $this->assertResponseRedirects($this->router->generate('necropolis-list'));
         $grave = $this->em->getRepository(Grave::class)->findOneBy([
@@ -164,6 +165,22 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         ]);
 
         $this->assertNull($grave);
+    }
+
+    public function testDeleteInvalidToken(): void
+    {
+        $grave = $this->em->getRepository(Grave::class)->findOneBy([
+            'firstName' => 'Michael',
+            'lastName' => 'Jackson',
+        ]);
+
+        $this->logInAdmin();
+
+        $this->client->request('POST', '/administrator/necropolis/grave/'.$grave->getId().'/delete', ['_token' => 'invalid']);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->em->clear();
+        $this->assertNotNull($this->em->getRepository(Grave::class)->find($grave->getId()));
     }
 
     public function testGrave(): void
@@ -309,7 +326,8 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $this->assertNotFalse($photo, 'Grave must have a photo to test deletion.');
         $photoId = $photo->getId();
 
-        $this->client->request('GET', '/administrator/grave/'.$grave->getId().'/photos/'.$photoId.'/delete');
+        $token = $this->getCsrfToken('/administrator/grave/'.$grave->getId().'/photos');
+        $this->client->request('POST', '/administrator/grave/'.$grave->getId().'/photos/'.$photoId.'/delete', ['_token' => $token]);
 
         $this->assertResponseRedirects();
 
@@ -325,7 +343,12 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
 
         $nonExistentId = '00000000-0000-0000-0000-000000000000';
 
-        $this->client->request('GET', '/administrator/grave/'.$nonExistentId.'/photos/999/delete');
+        $grave = $this->em->getRepository(Grave::class)->findOneBy([
+            'firstName' => 'Michael',
+            'lastName' => 'Jackson',
+        ]);
+        $token = $this->getCsrfToken('/administrator/grave/'.$grave->getId().'/photos');
+        $this->client->request('POST', '/administrator/grave/'.$nonExistentId.'/photos/999/delete', ['_token' => $token]);
 
         $this->assertResponseRedirects('/administrator/necropolis/graves');
 
@@ -345,7 +368,8 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
 
         $this->assertNotNull($grave, 'Grave should exist for this test.');
 
-        $this->client->request('GET', '/administrator/grave/'.$grave->getId().'/photos/999999/delete');
+        $token = $this->getCsrfToken('/administrator/grave/'.$grave->getId().'/photos');
+        $this->client->request('POST', '/administrator/grave/'.$grave->getId().'/photos/999999/delete', ['_token' => $token]);
 
         $this->assertResponseRedirects('/administrator/grave/'.$grave->getId().'/photos');
 
@@ -507,7 +531,8 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
 
         $initialStatus = $condolence->isActive();
 
-        $this->client->request('GET', '/administrator/grave/'.$condolence->getGrave()->getId().'/condolences/'.$condolence->getId().'/toggle-status');
+        $token = $this->getCsrfToken('/administrator/grave/'.$condolence->getGrave()->getId().'/condolences', '/toggle-status');
+        $this->client->request('POST', '/administrator/grave/'.$condolence->getGrave()->getId().'/condolences/'.$condolence->getId().'/toggle-status', ['_token' => $token]);
         $this->assertResponseRedirects('/administrator/grave/'.$condolence->getGrave()->getId().'/condolences');
 
         $this->em->clear();
@@ -527,7 +552,8 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $graveId = $condolence->getGrave()->getId();
         $condolenceId = $condolence->getId();
 
-        $this->client->request('GET', '/administrator/grave/'.$graveId.'/condolences/'.$condolenceId.'/delete');
+        $token = $this->getCsrfToken('/administrator/grave/'.$graveId.'/condolences');
+        $this->client->request('POST', '/administrator/grave/'.$graveId.'/condolences/'.$condolenceId.'/delete', ['_token' => $token]);
         $this->assertResponseRedirects('/administrator/grave/'.$graveId.'/condolences');
 
         $this->em->clear();
@@ -545,11 +571,31 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         ]);
         $this->assertNotNull($grave);
 
-        $this->client->request('GET', '/administrator/grave/'.$grave->getId().'/condolences/999999/delete');
+        $condolence = $this->em->getRepository(Condolence::class)->findOneBy([]);
+        $this->assertNotNull($condolence);
+        $token = $this->getCsrfToken('/administrator/grave/'.$condolence->getGrave()->getId().'/condolences');
+        $this->client->request('POST', '/administrator/grave/'.$grave->getId().'/condolences/999999/delete', ['_token' => $token]);
         $this->assertResponseRedirects('/administrator/necropolis/graves');
 
         $this->client->followRedirect();
         $this->assertSelectorExists('.alert-danger, .flash-error, div:contains("Grave condolence not found")');
+    }
+
+    public function testCondolencesToggleStatusInvalidToken(): void
+    {
+        $this->logInAdmin();
+
+        $condolence = $this->em->getRepository(Condolence::class)->findOneBy([
+            'name' => 'John Doe',
+        ]);
+        $this->assertNotNull($condolence);
+        $initialStatus = $condolence->isActive();
+
+        $this->client->request('POST', '/administrator/grave/'.$condolence->getGrave()->getId().'/condolences/'.$condolence->getId().'/toggle-status', ['_token' => 'invalid']);
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->em->clear();
+        $this->assertEquals($initialStatus, $this->em->getRepository(Condolence::class)->find($condolence->getId())->isActive());
     }
 
     public function testCondolencesToggleStatusNotFound(): void
@@ -562,7 +608,10 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         ]);
         $this->assertNotNull($grave);
 
-        $this->client->request('GET', '/administrator/grave/'.$grave->getId().'/condolences/999999/toggle-status');
+        $condolence = $this->em->getRepository(Condolence::class)->findOneBy([]);
+        $this->assertNotNull($condolence);
+        $token = $this->getCsrfToken('/administrator/grave/'.$condolence->getGrave()->getId().'/condolences', '/toggle-status');
+        $this->client->request('POST', '/administrator/grave/'.$grave->getId().'/condolences/999999/toggle-status', ['_token' => $token]);
         $this->assertResponseRedirects('/administrator/necropolis/graves');
 
         $this->client->followRedirect();

@@ -6,5 +6,8 @@ twig:
     globals:
         app_locales: '%app_locales%'
         gg_recaptcha_site_key: '%env(GOOGLE_RECAPTCHA_SITE_KEY)%'
-        autosave: '%env(AUTOSAVE)%'
+        autosave: '%env(int:AUTOSAVE)%'
+        registration_enabled: '%registration_enabled%'
+        datepicker_date_format: '%env(DATEPICKER_DATE_FORMAT)%'
+        contact_email: '%env(EMAIL_FROM)%'
         images_necropolis: '%images_necropolis_public%'

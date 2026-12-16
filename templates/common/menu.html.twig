@@ -1,10 +1,19 @@
 {% trans_default_domain 'menu' %}
 
 {% block mainmenu %}
-    <nav class="collapse" id="navbarCollapse">
-        {% include '/common/menu_item.html.twig' with {route: 'home', title: 'Home'|trans, icon: 'fa-house'} %}
-        {% include '/common/menu_item.html.twig' with {route: 'blog-list', title: 'Blog'|trans, icon: 'fa-newspaper'} %}
-        {% include '/common/menu_item.html.twig' with {route: 'experience-tree', title: 'My experience'|trans, icon: 'fa-briefcase'} %}
-        {% include '/common/menu_item.html.twig' with {route: 'contact-me', title: 'Contact me'|trans, icon: 'fa-envelope'} %}
+    <nav class="site-main-nav pt-1" aria-label="{% trans %}Main navigation{% endtrans %}">
+        <div class="collapse d-md-block" id="mainNavCollapse">
+            <ul class="nav nav-pills-custom flex-column flex-md-row gap-2 justify-content-center justify-content-md-start" id="mainNav">
+                {% include '/common/menu_item.html.twig' with {route: 'home', title: 'Home'|trans, icon: 'fa-house'} %}
+                {% include '/common/menu_item.html.twig' with {route: 'blog-list', title: 'Blog'|trans, icon: 'fa-newspaper'} %}
+                {% include '/common/menu_item.html.twig' with {route: 'experience-tree', title: 'My experience'|trans, icon: 'fa-briefcase'} %}
+                {% include '/common/menu_item.html.twig' with {route: 'contact-me', title: 'Contact me'|trans, icon: 'fa-envelope'} %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    {% include '/common/menu_item.html.twig' with {route: 'admin-dashboard', title: 'Admin panel'|trans, icon: 'fa-shield-halved'} %}
+                {% elseif is_granted('IS_AUTHENTICATED_FULLY') %}
+                    {% include '/common/menu_item.html.twig' with {route: 'user-edit-general', title: 'User profile'|trans, icon: 'fa-user'} %}
+                {% endif %}
+            </ul>
+        </div>
     </nav>
-{%  endblock %}
+{% endblock %}

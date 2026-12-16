@@ -80,13 +80,16 @@ class PageController extends AbstractController
         return $this->render('page/form.html.twig', [
             'form' => $form->createView(),
             'title' => $this->translator->trans('Update page Content', [], 'page'),
-            'submit' => $this->translator->trans('Create'),
         ]);
     }
 
     public function delete(Request $request): Response
     {
-        $ids = $request->get('id');
+        if (!$this->isCsrfTokenValid('delete-page', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $ids = $request->request->all()['id'] ?? null;
         if (is_array($ids)) {
             $ids = array_unique(array_map('intval', array_keys($ids)));
             $pages = $this->entityManager->getRepository(Page::class)->findBy(['id' => $ids]);

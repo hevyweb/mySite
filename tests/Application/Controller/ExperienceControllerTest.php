@@ -209,7 +209,7 @@ class ExperienceControllerTest extends AbstractApplicationTestCase
         $this->client->request(
             'POST',
             $this->router->generate('experience-delete'),
-            ['id' => [$experienceId => 'on']]
+            ['id' => [$experienceId => 'on'], '_token' => $this->getCsrfToken($this->router->generate('experience-list'))]
         );
 
         $this->assertResponseRedirects($this->router->generate('experience-list'));
@@ -344,7 +344,7 @@ class ExperienceControllerTest extends AbstractApplicationTestCase
         $this->client->request(
             'POST',
             $this->router->generate('experience-delete'),
-            ['id' => [$experienceId => 'on']]
+            ['id' => [$experienceId => 'on'], '_token' => $this->getCsrfToken($this->router->generate('experience-list'))]
         );
 
         $this->assertResponseRedirects($this->router->generate('experience-list'));
@@ -352,6 +352,23 @@ class ExperienceControllerTest extends AbstractApplicationTestCase
         $this->em->clear();
         $deletedExperience = $this->em->getRepository(Experience::class)->find($experienceId);
         $this->assertNull($deletedExperience);
+    }
+
+    public function testDeleteExperienceInvalidToken(): void
+    {
+        $experience = $this->em->getRepository(Experience::class)->findOneBy(['name' => 'Database Administrator', 'locale' => 'en']);
+        $experienceId = $experience->getId();
+
+        $this->client->request(
+            'POST',
+            $this->router->generate('experience-delete'),
+            ['id' => [$experienceId => 'on'], '_token' => 'invalid']
+        );
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $this->em->clear();
+        $this->assertNotNull($this->em->getRepository(Experience::class)->find($experienceId));
     }
 
     public function testDeleteMultipleExperiencesSuccess(): void
@@ -364,7 +381,7 @@ class ExperienceControllerTest extends AbstractApplicationTestCase
         $this->client->request(
             'POST',
             $this->router->generate('experience-delete'),
-            ['id' => [$id1 => 'on', $id2 => 'on']]
+            ['id' => [$id1 => 'on', $id2 => 'on'], '_token' => $this->getCsrfToken($this->router->generate('experience-list'))]
         );
 
         $this->assertResponseRedirects($this->router->generate('experience-list'));
@@ -379,7 +396,7 @@ class ExperienceControllerTest extends AbstractApplicationTestCase
         $this->client->request(
             'POST',
             $this->router->generate('experience-delete'),
-            ['id' => [99999 => 'on']]
+            ['id' => [99999 => 'on'], '_token' => $this->getCsrfToken($this->router->generate('experience-list'))]
         );
 
         $this->assertResponseRedirects($this->router->generate('experience-list'));

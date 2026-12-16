@@ -37,7 +37,6 @@ class ContactMeType extends AbstractType
                 ],
                 'attr' => [
                     'id' => 'name',
-                    'class' => 'form-control',
                     'maxlength' => 64,
                     'placeholder' => $this->translator->trans('Your name', [], 'contactme'),
                     'aria-describedby' => 'invalidNameFeedback',
@@ -61,7 +60,6 @@ class ContactMeType extends AbstractType
                 'attr' => [
                     'maxlength' => 128,
                     'id' => 'email',
-                    'class' => 'form-control',
                     'placeholder' => $this->translator->trans('Your email', [], 'contactme'),
                     'aria-describedby' => 'invalidEmailFeedback',
                 ],
@@ -83,7 +81,6 @@ class ContactMeType extends AbstractType
                 ],
                 'attr' => [
                     'id' => 'subject',
-                    'class' => 'form-control',
                     'maxlength' => 255,
                     'placeholder' => $this->translator->trans('Subject', [], 'contactme'),
                     'aria-describedby' => 'invalidSubjectFeedback',
@@ -106,7 +103,6 @@ class ContactMeType extends AbstractType
                 'attr' => [
                     'rows' => 10,
                     'id' => 'message',
-                    'class' => 'form-control',
                     'placeholder' => $this->translator->trans('Message', [], 'contactme'),
                     'aria-describedby' => 'invalidMessageFeedback',
                 ],
@@ -133,7 +129,7 @@ class ContactMeType extends AbstractType
                     'class' => 'invalid-feedback',
                 ],
             ])->add('save', SubmitType::class, [
-                'attr' => ['class' => 'btn btn-primary mt-4'],
+                'attr' => ['class' => 'btn-primary mt-4'],
                 'label' => $this->translator->trans('Send'),
             ])
         ;

@@ -1,34 +1,36 @@
 .footer {
-  position: absolute;
-  background: $deepBlue;
-  bottom: 0;
-  right: 0;
-  width: 100%;
+  position: relative;
+  margin-top: 2rem;
+  background-color: $surface-footer;
+  border-top: 1px solid rgba($white, 0.1);
+  box-shadow: 0 -8px 24px rgba($black, 0.35);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50%;
+    max-width: 240px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba($gold, 0.4), transparent);
+    pointer-events: none;
+  }
 
   .copyright {
-    position: relative;
     text-align: center;
-    margin-top: 30px;
-    padding-top: 25px;
-    padding-bottom: 25px;
+    padding-block: 1.35rem;
   }
 
-  ::before {
-    position: absolute;
-    content: "";
-    width: 50%;
-    height: 1px;
-    top: 0;
-    left: 25%;
-    background: rgba(256, 256, 256, .2);
-  }
-
-  p {
+  .copyright__text {
     margin: 0;
-    color: $lightGray;
+    color: $text-body;
+    font-size: 0.9rem;
   }
-}
 
-.fake-footer {
-  padding-top: 160px;
+  .copyright__year {
+    color: $gold-light;
+    font-weight: 600;
+  }
 }

@@ -292,7 +292,7 @@ class UserControllerTest extends AbstractApplicationTestCase
         ]);
         $this->assertResponseRedirects($this->router->generate('home'));
         $this->client->followRedirect();
-        $this->assertSelectorExists('#user-profile');
+        $this->assertSelectorExists('#mainNav a[href$="'.$this->router->generate('user-edit-general').'"]');
     }
 
     /**

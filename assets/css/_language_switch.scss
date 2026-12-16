@@ -1,94 +1,79 @@
-.language-switch-container {
-  position: relative;
-  display: inline-block;
-  float: left;
-  margin-right: 1em;
-  cursor: pointer;
+.lang-dropdown {
+  &__toggle {
+    --bs-btn-bg: #{rgba(43, 52, 66, 0.94)};
+    --bs-btn-color: #{$text-light};
+    --bs-btn-border-color: #{rgba($white, 0.24)};
+    --bs-btn-hover-bg: #{rgba(55, 66, 84, 0.98)};
+    --bs-btn-hover-color: #{$white};
+    --bs-btn-hover-border-color: #{$amber};
+    --bs-btn-active-bg: var(--bs-btn-hover-bg);
+    --bs-btn-active-color: #{$white};
+    --bs-btn-active-border-color: #{$amber};
+    --bs-btn-padding-x: 0.8rem;
+    --bs-btn-padding-y: 0.45rem;
+    --bs-btn-font-size: 0.9rem;
+    --bs-btn-font-weight: 500;
+    --bs-btn-line-height: 1.2;
+    --bs-btn-border-radius: 8px;
+    box-shadow: 0 6px 18px rgba($black, 0.4);
 
-  .language-toggle {
-    display: inline-block;
-    padding: 0.5em 0.6em;
-    border: 1px solid $gray;
-    vertical-align: top;
-    border-radius: 5px;
-    background: $lightGray;
-    z-index: 2;
-
-    img {
-      float: left;
-      padding-right: 0.6em;
+    &:hover,
+    &:focus-visible,
+    &.show {
+      box-shadow: 0 0 0 2px rgba($amber, 0.22), 0 8px 22px rgba($black, 0.5);
     }
 
-    @media (max-width: $cellphone) {
-      .current-language {
-        display: none;
-      }
-    }
-
-    .fa-caret-up {
-      display: none;
-    }
-
-    .fa-caret-down {
-      display: inline-block;
+    &::after {
+      border-top-color: $amber-light;
+      margin-left: 0.35rem;
+      vertical-align: 0.15em;
     }
   }
 
-  .language-switch {
-    display: none;
-    position: absolute;
-    background: $lightGray;
-    color: $darkCharcoal;
-    border-radius: 5px;
-    width: 10rem;
-    box-shadow: 0 5px 5px 5px RGBA(0, 0, 0, 0.4);
-    z-index: 1;
-
-    ul {
-      width: 100%;
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      overflow: hidden;
-
-      li {
-        a {
-          padding: 0.5rem 1rem;
-          display: block;
-          width: 100%;
-          white-space: nowrap;
-
-          :hover {
-            background: $cyan;
-            color: $lightGray;
-            cursor: pointer;
-          }
-        }
-
-        :first-child a {
-          border-radius: 5px 5px 0 0;
-        }
-
-        :last-child a {
-          border-radius: 0 0 5px 5px;
-        }
-      }
-    }
-  }
-}
-
-.language-switch-container:hover, .language-switch-container:active {
-  .language-toggle {
-    .fa-caret-up {
-      display: inline-block;
-    }
-
-    .fa-caret-down {
-      display: none;
-    }
+  &__flag {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
   }
 
-  .language-switch {
+  &__flag img,
+  &__item-flag {
     display: block;
+    width: 20px;
+    height: 14px;
+    object-fit: cover;
+    border-radius: 2px;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba($white, 0.12);
+  }
+
+  &__menu {
+    --bs-dropdown-bg: #{$surface};
+    --bs-dropdown-border-color: #{$line-light};
+    --bs-dropdown-border-radius: 10px;
+    --bs-dropdown-padding-x: 0.35rem;
+    --bs-dropdown-padding-y: 0.35rem;
+    --bs-dropdown-min-width: 11rem;
+    box-shadow: 0 18px 40px rgba($black, 0.65);
+  }
+
+  li + li {
+    margin-top: 2px;
+  }
+
+  &__item {
+    --bs-dropdown-item-border-radius: 7px;
+    --bs-dropdown-link-color: #{$text-body};
+    --bs-dropdown-link-hover-color: #{$text-light};
+    --bs-dropdown-link-hover-bg: #{rgba($white, 0.06)};
+    --bs-dropdown-link-active-color: #{$amber-light};
+    --bs-dropdown-link-active-bg: #{rgba($amber, 0.16)};
+    padding: 0.48rem 0.65rem;
+    font-size: 0.9rem;
+
+    &.active {
+      font-weight: 600;
+      box-shadow: inset 2px 0 0 $amber;
+    }
   }
 }

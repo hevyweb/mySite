@@ -1,15 +1,7 @@
 <!DOCTYPE html>
-<html lang="{{ app.request.locale }}" xmlns="http://www.w3.org/1999/html">
+<html lang="{{ app.request.locale }}" data-bs-theme="dark">
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-36CMG8ET82"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', 'G-36CMG8ET82');
-    </script>
+    {% include 'common/_google.html.twig' %}
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,7 +14,6 @@
         {{ encore_entry_link_tags('css/jquery-ui') }}
         {{ encore_entry_link_tags('css/jquery-ui/datepicker') }}
     {% endblock %}
-    {% block controllerHeaders %}{% endblock %}
     {% block javascripts %}
         <script src="/assets/plugin/tinymce/tinymce/tinymce.js"></script>
         {{ encore_entry_script_tags('js/app') }}
@@ -30,36 +21,27 @@
     <script type="application/javascript">
         settings = {
             language: "{{ app.request.getLocale()|locale }}",
-            date_format: "{{ app.request.server.get('DATEPICKER_DATE_FORMAT') }}",
-            autosave: {{ autosave }}
+            date_format: {{ datepicker_date_format|json_encode|raw }},
+            autosave: {{ autosave|json_encode }}
         }
     </script>
     <link rel="shortcut icon" type="image/icon" href="{{ absolute_url('/favicon.ico') }}"/>
 </head>
-
 <body>
 {% include 'common/pop_up_messages.html.twig' %}
 {% block html %}
-{% include 'common/_header.html.twig' %}
-{% block main %}
-    <main role="main">
-        <section id="main">
-            {{ page_content()|raw }}
-            <div class="container">
-                {% block content %}{% endblock %}
-            </div>
-        </section>
-    </main>
-{% endblock %}
-<div class="fake-footer" aria-hidden="true"></div>
-<footer id="footer" class="footer">
-    {% block footer %}
-    <div class="container copyright">
-        <p>{{ "now"|date("Y") }} &copy; {% trans %}Copyright. All right reserved.{% endtrans %}</p>
-    </div>
+    {% include 'common/_header.html.twig' %}
+    {% block main %}
+        <main role="main">
+            <section id="main">
+                {{ page_content()|raw }}
+                <div class="container">
+                    {% block content %}{% endblock %}
+                </div>
+            </section>
+        </main>
     {% endblock %}
-</footer>
-<a href="#" class="btn back-to-top" aria-description="{% trans %}Back to Top{% endtrans %}"><i class="fa fa-chevron-up"></i></a>
+    {% include 'common/_footer.html.twig' %}
 {% endblock %}
 </body>
 </html>

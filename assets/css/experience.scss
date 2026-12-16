@@ -1,174 +1,244 @@
 @import "_colors";
-@import "_sizes";
 
-.experience {
+$exp-border: rgba($amber, 0.24);
+
+.experience-page-main {
+  color: $white;
+}
+
+@import "_page_title";
+
+.exp-timeline-view .timeline {
   position: relative;
-  padding: 45px 0 15px 0;
-}
+  padding: 60px 0 8px;
 
-.experience .timeline {
-  position: relative;
-  width: 100%;
-}
-
-.experience .timeline::after {
-  content: '';
-  position: absolute;
-  width: 2px;
-  background: $deepBlue;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  margin-left: -1px;
-}
-
-.experience .timeline .timeline-item {
-  position: relative;
-  background: inherit;
-  width: 50%;
-  margin-bottom: 30px;
-}
-
-.experience .timeline .timeline-item.left {
-  left: 0;
-  padding-right: 30px;
-}
-
-.experience .timeline .timeline-item.right {
-  left: 50%;
-  padding-left: 30px;
-}
-
-.experience .timeline .timeline-item::after {
-  content: '';
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  top: 48px;
-  right: -8px;
-  background: $lightGray;
-  border: 2px solid $deepBlue;
-  border-radius: 16px;
-  z-index: 1;
-}
-
-.experience .timeline .timeline-item.right::after {
-  left: -8px;
-}
-
-.experience .timeline .timeline-item::before {
-  content: '';
-  position: absolute;
-  width: 0;
-  height: 0;
-  top: 46px;
-  right: 10px;
-  z-index: 1;
-  border: 10px solid;
-  border-color: transparent transparent transparent $gray;
-}
-
-.experience .timeline .timeline-item.right::before {
-  left: 10px;
-  border-color: transparent $gray transparent transparent;
-}
-
-.experience .timeline .timeline-date {
-  position: absolute;
-  width: 100%;
-  top: 44px;
-  font-size: 16px;
-  font-weight: 600;
-  color: $deepBlue;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  z-index: 1;
-}
-
-.experience .timeline .timeline-item.left .timeline-date {
-  text-align: left;
-  left: calc(100% + 55px);
-}
-
-.experience .timeline .timeline-item.right .timeline-date {
-  text-align: right;
-  right: calc(100% + 55px);
-}
-
-.experience .timeline .timeline-text {
-  padding: 30px;
-  background: $lightGray;
-  position: relative;
-  border-right: 5px solid $gray;
-  box-shadow: 0 0 60px rgba(0, 0, 0, .08);
-}
-
-.experience .timeline .timeline-item.right .timeline-text {
-  border-right: none;
-  border-left: 5px solid $gray;
-}
-
-.experience .timeline .timeline-text h2 {
-  margin: 0 0 5px 0;
-  font-size: 22px;
-  font-weight: 600;
-}
-
-.experience .timeline .timeline-text h4 {
-  margin: 0 0 10px 0;
-  font-size: 16px;
-  font-style: italic;
-  font-weight: 400;
-}
-
-.experience .timeline .timeline-text p {
-  margin: 0;
-  font-size: 16px;
-}
-
-@media (max-width: 767.98px) {
-  .experience .timeline::after {
-    left: 8px;
-  }
-
-  .experience .timeline .timeline-item {
-    width: 100%;
-    padding-left: 38px;
-  }
-
-  .experience .timeline .timeline-item.left {
-    padding-right: 0;
-  }
-
-  .experience .timeline .timeline-item.right {
-    left: 0;
-    padding-left: 38px;
-  }
-
-  .experience .timeline .timeline-item.left::after,
-  .experience .timeline .timeline-item.right::after {
-    left: 0;
-  }
-
-  .experience .timeline .timeline-item.left::before,
-  .experience .timeline .timeline-item.right::before {
-    left: 18px;
-    border-color: transparent $gray transparent transparent;
-  }
-
-  .experience .timeline .timeline-item.left .timeline-date,
-  .experience .timeline .timeline-item.right .timeline-date {
-    position: relative;
+  &::after {
+    content: "";
+    position: absolute;
     top: 0;
-    right: auto;
-    left: 0;
-    text-align: left;
-    margin-bottom: 10px;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: linear-gradient(180deg, transparent 0%, $amber 5%, $amber 95%, transparent 100%);
+    box-shadow: 0 0 14px rgba($amber, 0.4);
   }
 
-  .experience .timeline .timeline-item.left .timeline-text,
-  .experience .timeline .timeline-item.right .timeline-text {
-    border-right: none;
-    border-left: 5px solid $gray;
+  .timeline-item {
+    position: relative;
+    display: block;
+    width: 50%;
+    margin-bottom: 32px;
+
+    &.left {
+      padding-right: 36px;
+    }
+
+    &.right {
+      left: 50%;
+      padding-left: 36px;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 22px;
+      right: -12px;
+      z-index: 2;
+      width: 24px;
+      height: 27px;
+      background: url('/images/gem.png') no-repeat center;
+    }
+
+    &.right::after {
+      left: -12px;
+      right: auto;
+    }
+  }
+
+  .timeline-date {
+    position: absolute;
+    top: 21px;
+    z-index: 2;
+    width: max-content;
+    max-width: 260px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $text-body;
+  }
+
+  .right .timeline-date {
+    right: calc(100% + 22px);
+    text-align: right;
+  }
+
+  .left .timeline-date {
+    left: calc(100% + 22px);
+  }
+
+  .timeline-text {
+    position: relative;
+    padding: 20px 22px;
+    background: url('/images/exp_card.jpg') no-repeat 0 100%, url('/images/exp_rotated.jpg') no-repeat 100% 0, $surface-deep;
+    border: 1px solid $exp-border;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba($black, 0.42);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      border-color: rgba($amber, 0.55);
+      box-shadow: 0 14px 34px rgba($black, 0.52);
+    }
+
+    h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+
+    h4 {
+      margin: 0 0 14px;
+      font-size: 13px;
+      font-style: italic;
+      font-weight: 400;
+      color: $text-soft;
+    }
+  }
+
+  .company-thumbnail {
+    max-width: 144px;
+    max-height: 144px;
+    margin: 0;
+    padding: 6px;
+    object-fit: contain;
+    background: $white;
+    border: 1px solid rgba($white, 0.25);
+    border-radius: 8px;
+  }
+}
+
+.exp-image {
+  float: left;
+  width: 164px;
+  height: 100%;
+}
+
+.exp-details {
+  overflow: hidden;
+  padding: 0 0 44px 20px;
+  overflow-wrap: break-word;
+}
+
+.exp-card-head {
+  margin-bottom: 12px;
+}
+
+.exp-collapse {
+  display: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba($white, 0.1);
+}
+
+.exp-full-text {
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: $text-body;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.exp-toggle-wrap {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+}
+
+.btn-exp-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: $white;
+  background: rgba($amber, 0.1);
+  border: 1px solid rgba($amber, 0.45);
+  border-radius: 7px;
+  transition: background 0.18s ease, border-color 0.18s ease;
+
+  &:hover,
+  &:focus {
+    background: rgba($amber, 0.22);
+    border-color: $amber;
+  }
+
+  .fa-solid {
+    color: $amber;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .exp-timeline-view .timeline {
+    &::after {
+      left: 12px;
+      margin-left: 0;
+    }
+
+    .timeline-item {
+      width: 100%;
+      margin-bottom: 24px;
+
+      &.left,
+      &.right {
+        left: 0;
+        padding: 0 0 0 36px;
+      }
+
+      &.left::after,
+      &.right::after {
+        top: 18px;
+        left: 3px;
+        right: auto;
+      }
+    }
+
+    .timeline-item .timeline-date {
+      position: static;
+      width: auto;
+      max-width: none;
+      margin-bottom: 6px;
+      text-align: left;
+    }
+
+    .timeline-text {
+      padding: 16px 16px 56px;
+      overflow: hidden;
+    }
+
+    .company-thumbnail {
+      max-width: 120px;
+      max-height: 90px;
+    }
+  }
+
+  .exp-image {
+    float: none;
+    width: auto;
+    height: auto;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .exp-details {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .exp-toggle-wrap {
+    bottom: 14px;
+    right: 14px;
   }
 }

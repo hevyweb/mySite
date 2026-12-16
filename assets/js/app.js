@@ -10,6 +10,7 @@ $(function($){
         }).toast('show');
         message.find('.flash-close').click(function(){
             message.toast('dispose');
+            message.closest('.site-toast-backdrop').remove();
         });
     }
 
@@ -40,7 +41,6 @@ $(function($){
     });
 
 
-    // Back to top button
     $(window).scroll(function () {
         if ($(this).scrollTop() > 200) {
             $('.back-to-top').fadeIn('slow');
@@ -57,10 +57,8 @@ $(function($){
     (function () {
         'use strict'
 
-        // Fetch all the forms we want to apply custom Bootstrap validation styles to
         var forms = document.querySelectorAll('.needs-validation')
 
-        // Loop over them and prevent submission
         Array.prototype.slice.call(forms)
             .forEach(function (form) {
                 form.addEventListener('submit', function (event) {

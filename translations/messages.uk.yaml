@@ -8,7 +8,6 @@ dd.mm.yyyy: дд.мм.рррр
 Ok: Гаразд
 Successfully completed: Успішно виконано
 Error: Помилка
-The confirmation link is expired.: Термін дії посилання для підтвердження закінчився.
 Copyright. All right reserved.: Матеріали, опублікові на сайті, захищені авторським правом.
 Dmytro Dzyuba | personal web site: Дмитро Дзюба | особистий веб сайт
 Please upload valid image. Support formats jpg, jpeg, png, gif, bmp: Завантажте, будь ласка, корректне зображення. Допустимі формати jpg, jpeg, png, gif, bmp
@@ -26,6 +25,8 @@ From: З
 To: До
 Location: Місце знаходження
 Image: Зображення
+Dmytro: Дмитро
+Dzyuba: Дзюба
 Dmytro Dzyuba: Дмитро Дзюба
 Search: Пошук
 Previous: Попередня
@@ -44,8 +45,6 @@ Captcha: Капча
 Captcha validation error.: Капча не пройшла валідацію.
 Please confirm that you are not a robot.: Підтвердьте, що ви не робот.
 Saved successfully: Успішно збережено
-Wrong sorting direction: Неправильний напрям сортування
-Wrong sorting parameter: Неправильний параметр сортування
-Invalid tag search criteria: Неправильний критерій пошуку за тегом
 Filters: Фільтри
 Update: Оновити
+Toggle navigation: Показати або сховати меню

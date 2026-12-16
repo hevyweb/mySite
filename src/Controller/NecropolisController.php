@@ -50,7 +50,7 @@ final class NecropolisController extends AbstractController
         $stats = $this->entityManager->getRepository(Stat::class)->findGraveStatistics();
 
         return $this->render('necropolis/index.html.twig', [
-            'title' => $this->translator->trans('Add working place', [], 'experience'),
+            'title' => $this->translator->trans('Graves', [], 'necropolis'),
             'graves' => $graves,
             'stats' => $this->statsParser->parse($stats),
         ]);
@@ -124,8 +124,12 @@ final class NecropolisController extends AbstractController
         ]);
     }
 
-    public function delete(Grave $grave): Response
+    public function delete(Request $request, Grave $grave): Response
     {
+        if (!$this->isCsrfTokenValid('delete-grave', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
         $this->fileManager->remove($grave->getImage(), $this->parameterBag->get('images_necropolis'));
         $this->entityManager->remove($grave);
         $this->entityManager->flush();
@@ -191,6 +195,10 @@ final class NecropolisController extends AbstractController
 
     public function photosDelete(Request $request): Response
     {
+        if (!$this->isCsrfTokenValid('delete-photo', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
         $id = $request->get('id');
         $grave = $this->entityManager->getRepository(Grave::class)->find($id);
         if (!$grave) {
@@ -268,6 +276,10 @@ final class NecropolisController extends AbstractController
 
     public function condolencesDelete(Request $request): Response
     {
+        if (!$this->isCsrfTokenValid('delete-condolence', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
         $condolenceId = $request->get('condolenceId');
         $condolence = $this->entityManager->getRepository(Condolence::class)->find($condolenceId);
         if (!$condolence) {
@@ -317,6 +329,10 @@ final class NecropolisController extends AbstractController
 
     public function condolencesToggleStatus(Request $request): Response
     {
+        if (!$this->isCsrfTokenValid('toggle-condolence', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
         $condolence = $this->entityManager->getRepository(Condolence::class)->find($request->get('condolenceId'));
         if (!$condolence) {
             $this->addFlash('error', 'Grave condolence not found');

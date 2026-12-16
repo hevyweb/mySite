@@ -1,3 +1,19 @@
+{% extends 'base.html.twig' %}
 {% trans_default_domain 'security' %}
-
-{% include '/security/access_denied.html.twig' with {title: 'Access Denied.'|trans} %}
+{% set title = 'Page not found.'|trans %}
+{% block content %}
+    <div id="not_found">
+        <h2>{{ title }}</h2>
+        <div class="alert alert-danger" role="alert">
+            {% trans %}The page you are looking for doesn't exist or has been moved.{% endtrans %}
+        </div>
+        <div class="text-center">
+            <img src="/images/404.jpeg" class="img-fluid" alt="404" />
+        </div>
+        <div class="d-flex">
+            <a href="{{ path('home') }}" class="btn btn-success mt-3 ms-auto">
+                {% trans %}Go to the home page{% endtrans %}
+            </a>
+        </div>
+    </div>
+{% endblock %}

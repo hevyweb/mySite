@@ -37,7 +37,6 @@ class PageType extends AbstractType
                 'attr' => [
                     'maxlength' => 255,
                     'id' => 'name',
-                    'class' => 'form-control',
                 ],
                 'constraints' => [
                     new Length([
@@ -60,7 +59,6 @@ class PageType extends AbstractType
                 'attr' => [
                     'maxlength' => 255,
                     'id' => 'locale',
-                    'class' => 'form-control',
                 ],
             ])
             ->add('route', ChoiceType::class, [
@@ -69,11 +67,10 @@ class PageType extends AbstractType
                 'attr' => [
                     'maxlength' => 255,
                     'id' => 'route',
-                    'class' => 'form-control',
                 ],
             ])
             ->add('save', SubmitType::class, [
-                'attr' => ['class' => 'btn btn-primary mt-4'],
+                'attr' => ['class' => 'btn-primary mt-4'],
                 'label' => $this->translator->trans('Save'),
             ])
         ;

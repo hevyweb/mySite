@@ -11,7 +11,9 @@
     <meta property="og:type"                content="article" />
     <meta property="og:title"               content="{{ translation.title }}" />
     <meta property="og:description"         content="{{ translation.preview }}" />
+    {% if translation.image %}
     <meta property="og:image"               content="{{ absolute_url('/blog/' ~ translation.image) }}" />
+    {% endif %}
     <meta property="article:published_time" content="{{ translation.createdAt|date('c') }}" />
     {% if translation.updatedAt %}
         <meta property="article:modified_time"  content="{{ translation.updatedAt|date('c') }}" />
@@ -22,14 +24,13 @@
     {% endfor %}
 {% endblock %}
 {% block content %}
-{% include 'common/title.html.twig' with {title: translation.title} %}
+    <h1>{{ translation.title }}</h1>
 <div class="blog">
-    <div class="d-flex justify-content-between">
+    <div class="d-flex justify-content-between blog-info">
         <div class="blog-meta">
             <span><i class="far fa-user blog-meta-icon"></i> {{ translation.createdBy.getFullName() }}</span>
             <span><i class="far fa-calendar-alt blog-meta-icon"></i> {{ translation.createdAt|date('d-m-Y') }}</span>
             <span><i class="fa-solid fa-ghost blog-meta-icon"></i> {{ translation.hit }}</span>
-            {# <span><i class="far fa-comments blog-meta-icon"></i>0</span> #}
         </div>
         <div class="tags">
             {% for tag in article.tags %}
@@ -52,8 +53,8 @@
             <img src="{{ absolute_url('/blog/' ~ translation.image) }}" alt="{{ translation.title }}">
         {% endif %}
     </div>
-    <p>
+    <div>
         {{ translation.body|raw }}
-    </p>
+    </div>
 </div>
 {% endblock %}

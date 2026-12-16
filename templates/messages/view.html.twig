@@ -6,8 +6,8 @@
         {title: 'Messages' | trans, path: 'message-list'},
         {title: 'Message view' | trans }
     ] %}
-    {% include 'common/breadcrumbs.html.twig' with breadcrumbs %}
-    <div class="admin-panel" id="article">
+    {% include 'common/breadcrumbs.html.twig' %}
+    <div class="admin-panel">
         <div class="container">
             <div class="section-header text-center wow zoomIn" data-wow-delay="0.1s">
                 <h2>{{ message.subject }}</h2>
@@ -33,9 +33,13 @@
                 <a href="mailto:{{ message.email }}" class="btn btn-success">
                     <i class="fa-solid fa-envelope"></i> {% trans %}Reply{% endtrans %}
                 </a>
-                <a href="{{ path('message-delete', {'id': message.id}) }}" class="btn btn-danger">
-                    <i class="fa-solid fa-trash-can"></i> {% trans %}Delete{% endtrans %}
-                </a>
+                <form action="{{ path('message-delete') }}" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="{{ message.id }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('manage-messages') }}">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fa-solid fa-trash-can"></i> {% trans from 'messages' %}Delete{% endtrans %}
+                    </button>
+                </form>
             </div>
         </div>
     </div>

@@ -6,4 +6,9 @@ This value is too short. It should have {{ limit }} character or more.|This valu
 This email has been already registered.: Цей імейл вже використовується.
 Please enter a valid birthdate.: Введіть дійсну дату народження.
 The selected choice is invalid.: Обраний варіант не є дійсний.
-The CSRF token is invalid. Please try to resubmit the form.: Сторінка застаріла. Оновіть її на спробуйте знову.
+The CSRF token is invalid. Please try to resubmit the form.: Сторінка застаріла. Оновіть її та спробуйте знову.
+Invalid tag search criteria: Неправильний критерій пошуку за тегом
+Wrong sorting parameter: Неправильний параметр сортування
+Wrong sorting direction: Неправильний напрям сортування
+This username has been already used.: Це ім'я користувача вже зайняте.
+Translation for such locale already exists.: Переклад для цієї мови вже існує.

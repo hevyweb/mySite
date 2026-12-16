@@ -15,6 +15,7 @@ necropolis-edit:
 necropolis-delete:
   controller: App\Controller\NecropolisController::delete
   path: administrator/necropolis/grave/{id}/delete
+  methods: [POST]
   requirements:
     id: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
 
@@ -39,6 +40,7 @@ necropolis-photos-create:
 necropolis-photos-delete:
   controller: App\Controller\NecropolisController::photosDelete
   path: administrator/grave/{id}/photos/{photoId}/delete
+  methods: [POST]
   requirements:
     id: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
     photoId: \d+
@@ -59,12 +61,14 @@ necropolis-condolences:
 necropolis-condolences-delete:
   controller: App\Controller\NecropolisController::condolencesDelete
   path: administrator/grave/{id}/condolences/{condolenceId}/delete
+  methods: [POST]
   requirements:
     id: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
 
 necropolis-condolences-toggle-status:
   controller: App\Controller\NecropolisController::condolencesToggleStatus
   path: administrator/grave/{id}/condolences/{condolenceId}/toggle-status
+  methods: [POST]
   requirements:
     id: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
     condolenceId: \d+

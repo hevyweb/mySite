@@ -39,7 +39,7 @@ class MessageController extends AbstractController
 
         return $this->render('messages/index.html.twig', [
             'messages' => $messages,
-            'title' => $this->translator->trans('Messages', [], 'message'),
+            'title' => $this->translator->trans('Messages', [], 'contactme'),
             'totalPages' => ceil($count / self::PER_PAGE),
             'page' => $page,
         ]);
@@ -68,7 +68,11 @@ class MessageController extends AbstractController
 
     public function delete(Request $request): Response
     {
-        $id = $request->get('id');
+        if (!$this->isCsrfTokenValid('manage-messages', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $id = $request->request->all()['id'] ?? null;
         if (is_array($id)) {
             $id = array_unique(array_map('intval', array_keys($id)));
         } else {
@@ -86,7 +90,11 @@ class MessageController extends AbstractController
 
     public function seen(Request $request): Response
     {
-        $id = $request->get('id');
+        if (!$this->isCsrfTokenValid('manage-messages', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $id = $request->request->all()['id'] ?? null;
         if (!empty($id)) {
             if (is_array($id)) {
                 $id = array_unique(array_map('intval', array_keys($id)));

@@ -15,7 +15,7 @@ Article not found.: Стаття не знайдена
 Creation date:  Дата створення
 Created: Створено
 Last upd.: Останнє онов.
-Are you sure, that you want to delete selected articles?: Ви впевненні, що бажаєте видалити обрані статті?
+Are you sure, that you want to delete selected articles?: Ви впевнені, що бажаєте видалити обрані статті?
 Preview: Прив'ю
 Blog: Блог
 This article does not have a translation in the language that you requested.: Ця стаття не має перекладу мовою, яку ви запитували.
@@ -25,3 +25,4 @@ Article translation with id {{ id }} not found.: Переклад з ID {{ id }}
 Error occurred. Not able to copy the image.: Сталася помилка. Не можливо скопіювати зображення.
 Autosave failed because of invalid id.: Автозбереження невдалось через неправильний ідентифікатор статті.
 Autosaved success.: Автозбереження успішне.
+Add translation: Додати переклад

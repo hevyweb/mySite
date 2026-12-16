@@ -371,7 +371,7 @@ class ArticleControllerTest extends AbstractApplicationTestCase
         $articleToDelete = $this->entityManager->getRepository(Article::class)->findOneBySlug('deletable-article-1');
         $articleId = $articleToDelete->getId();
 
-        $this->client->request('POST', $this->router->generate('article-delete'), ['id' => [$articleId => 'on']]);
+        $this->client->request('POST', $this->router->generate('article-delete'), ['id' => [$articleId => 'on'], '_token' => $this->getCsrfToken($this->router->generate('article-list'))]);
 
         $this->assertResponseRedirects($this->router->generate('article-list'));
 
@@ -393,7 +393,7 @@ class ArticleControllerTest extends AbstractApplicationTestCase
         /** @phpstan-ignore ternary.alwaysTrue */
         $id2 = $article2 ? $article2->getId() : null;
 
-        $this->client->request('POST', $this->router->generate('article-delete'), ['id' => [$id1 => 'on', $id2 => 'on']]);
+        $this->client->request('POST', $this->router->generate('article-delete'), ['id' => [$id1 => 'on', $id2 => 'on'], '_token' => $this->getCsrfToken($this->router->generate('article-list'))]);
 
         $this->assertResponseRedirects($this->router->generate('article-list'));
 
@@ -405,8 +405,22 @@ class ArticleControllerTest extends AbstractApplicationTestCase
     public function testArticleDeleteNotFound(): void
     {
         $this->logInAdmin();
-        $this->client->request('POST', $this->router->generate('article-delete'), ['id' => [99999 => 'on']]);
+        $this->client->request('POST', $this->router->generate('article-delete'), ['id' => [99999 => 'on'], '_token' => $this->getCsrfToken($this->router->generate('article-list'))]);
         $this->assertResponseRedirects($this->router->generate('article-list'));
+    }
+
+    public function testArticleDeleteInvalidToken(): void
+    {
+        $this->logInAdmin();
+        /** @var Article $article */
+        $article = $this->entityManager->getRepository(Article::class)->findOneBySlug('deletable-article-1');
+        $articleId = $article->getId();
+
+        $this->client->request('POST', $this->router->generate('article-delete'), ['id' => [$articleId => 'on'], '_token' => 'invalid']);
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $this->entityManager->clear();
+        $this->assertNotNull($this->entityManager->getRepository(Article::class)->find($articleId));
     }
 
     public function testArticleCreateAccessDeniedForRegularUser(): void

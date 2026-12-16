@@ -1,0 +1,14 @@
+<footer id="footer" class="footer">
+    {% block footer %}
+        <div class="container copyright">
+            <p class="copyright__text">
+                <span class="copyright__year">{{ "now"|date("Y") }}</span>
+                <span aria-hidden="true">&copy;</span>
+                {% trans %}Copyright. All right reserved.{% endtrans %}
+            </p>
+        </div>
+    {% endblock %}
+</footer>
+<a href="#" class="btn back-to-top" aria-label="{% trans %}Back to Top{% endtrans %}" title="{% trans %}Back to Top{% endtrans %}">
+    <i class="fa fa-chevron-up" aria-hidden="true"></i>
+</a>

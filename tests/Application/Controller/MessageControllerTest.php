@@ -50,7 +50,8 @@ class MessageControllerTest extends AbstractApplicationTestCase
         $message = $em->getRepository(Message::class)->findOneBy(['name' => 'Test User 2']);
         $id = $message->getId();
 
-        $this->client->request('POST', $this->router->generate('message-delete'), ['id' => [$id => 'on']]);
+        $token = $this->getCsrfToken($this->router->generate('message-list'));
+        $this->client->request('POST', $this->router->generate('message-delete'), ['id' => [$id => 'on'], '_token' => $token]);
 
         $this->assertResponseRedirects($this->router->generate('message-list'));
 
@@ -68,7 +69,8 @@ class MessageControllerTest extends AbstractApplicationTestCase
         $message = $em->getRepository(Message::class)->findOneBy(['name' => 'Test User 4']);
         $id = $message->getId();
 
-        $this->client->request('POST', $this->router->generate('message-delete'), ['id' => $id]);
+        $token = $this->getCsrfToken($this->router->generate('message-view', ['id' => $id]));
+        $this->client->request('POST', $this->router->generate('message-delete'), ['id' => $id, '_token' => $token]);
 
         $this->assertResponseRedirects($this->router->generate('message-list'));
 
@@ -79,8 +81,23 @@ class MessageControllerTest extends AbstractApplicationTestCase
     public function testMessageDeleteNotFound(): void
     {
         $this->logInAdmin();
-        $this->client->request('POST', $this->router->generate('message-delete'), ['id' => [99999 => 'on']]);
+        $token = $this->getCsrfToken($this->router->generate('message-list'));
+        $this->client->request('POST', $this->router->generate('message-delete'), ['id' => [99999 => 'on'], '_token' => $token]);
         $this->assertResponseRedirects($this->router->generate('message-list'));
+    }
+
+    public function testMessageDeleteInvalidToken(): void
+    {
+        $this->logInAdmin();
+        $this->client->request('POST', $this->router->generate('message-delete'), ['id' => [99999 => 'on'], '_token' => 'invalid']);
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
+    public function testMessageDeleteGetNotAllowed(): void
+    {
+        $this->logInAdmin();
+        $this->client->request('GET', $this->router->generate('message-delete'));
+        $this->assertResponseStatusCodeSame(Response::HTTP_METHOD_NOT_ALLOWED);
     }
 
     public function testMessageMarkSeen(): void
@@ -93,19 +110,27 @@ class MessageControllerTest extends AbstractApplicationTestCase
         $message = $em->getRepository(Message::class)->findOneBy(['name' => 'Test User 3']);
         $id = $message->getId();
 
-        $this->client->request('POST', $this->router->generate('message-seen'), ['id' => [$id => 'on']]);
+        $token = $this->getCsrfToken($this->router->generate('message-list'));
+        $this->client->request('POST', $this->router->generate('message-seen'), ['id' => [$id => 'on'], '_token' => $token]);
 
         $this->assertResponseRedirects($this->router->generate('message-list'));
 
-        $em->refresh($message);
-        $this->assertTrue($message->isSeen());
+        $em->clear();
+        $this->assertTrue($em->getRepository(Message::class)->find($id)->isSeen());
     }
 
     public function testMessageMarkSeenInvalidId(): void
     {
         $this->logInAdmin();
-        // Submit a non-array ID to trigger the NotFoundHttpException
-        $this->client->request('POST', $this->router->generate('message-seen'), ['id' => 123]);
+        $token = $this->getCsrfToken($this->router->generate('message-list'));
+        $this->client->request('POST', $this->router->generate('message-seen'), ['id' => 123, '_token' => $token]);
         $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
+
+    public function testMessageMarkSeenInvalidToken(): void
+    {
+        $this->logInAdmin();
+        $this->client->request('POST', $this->router->generate('message-seen'), ['id' => [1 => 'on'], '_token' => 'invalid']);
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 }

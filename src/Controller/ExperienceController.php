@@ -38,7 +38,7 @@ class ExperienceController extends AbstractController
 
         return $this->render('experience/table.html.twig', [
             'experiences' => $experience,
-            'title' => $this->translator->trans('Experiences', [], 'experiences'),
+            'title' => $this->translator->trans('Experiences', [], 'experience'),
         ]);
     }
 
@@ -110,7 +110,11 @@ class ExperienceController extends AbstractController
 
     public function delete(Request $request): Response
     {
-        $ids = $this->arrayService->getIntegerIds($request->get('id'));
+        if (!$this->isCsrfTokenValid('delete-experience', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $ids = $this->arrayService->getIntegerIds($request->request->all()['id'] ?? null);
         if (count($ids)) {
             /**
              * @var Experience[] $experiences

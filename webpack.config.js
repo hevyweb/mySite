@@ -13,6 +13,7 @@ Encore
     .addEntry('js/app', './assets/js/app.js')
     .addEntry('js/recaptcha', './assets/js/recaptcha.js')
     .addEntry('js/article', './assets/js/article.js')
+    .addEntry('js/experience', './assets/js/experience.js')
     .addEntry('js/datagrid', './assets/js/datagrid.js')
     .addEntry('js/admin', './assets/js/admin.js')
     .addEntry('js/tag', './assets/js/tag.js')

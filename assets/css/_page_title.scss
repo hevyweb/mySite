@@ -1,0 +1,30 @@
+.exp-page-title {
+  margin: 28px auto 48px;
+  text-align: center;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.exp-title-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+
+  &::before,
+  &::after {
+    content: "";
+    width: 110px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba($amber, 0.7), transparent);
+  }
+}
+
+.exp-hex-mark {
+  width: 24px;
+  height: 27px;
+  background: url('/images/gem.png') no-repeat center;
+}

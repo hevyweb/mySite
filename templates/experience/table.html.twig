@@ -7,9 +7,9 @@
 {% block content %}
     {% set breadcrumbs = [
         {title: 'Admin panel' | trans([], 'dashboard'), path: 'admin-dashboard'},
-        {title: 'Experience' | trans }
+        {title: 'Experiences' | trans }
     ] %}
-    {% include 'common/breadcrumbs.html.twig' with breadcrumbs %}
+    {% include 'common/breadcrumbs.html.twig' %}
     <div class="admin-panel" id="experience">
         <div class="container">
             <div class="section-header text-center wow zoomIn" data-wow-delay="0.1s">
@@ -27,6 +27,7 @@
             </div>
             <div class="row">
                 <form action="{{ url('experience-delete') }}" method="post" class="datagrid-form">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete-experience') }}">
                     <table class="table table-striped" id="experience-table">
                         <thead>
                         <tr>
@@ -36,10 +37,10 @@
                             <th>{% trans from 'messages'  %}Image{% endtrans %}</th>
                             <th>{% trans %}Title{% endtrans %}</th>
                             <th>{% trans from 'messages' %}Locale{% endtrans %}</th>
-                            <th>{% trans from 'messages'  %}Location{% endtrans %}</th>
+                            <th>{% trans from 'messages' %}Location{% endtrans %}</th>
                             <th>{% trans %}Company{% endtrans %}</th>
-                            <th>{% trans from 'messages'  %}From{% endtrans %}</th>
-                            <th>{% trans from 'messages'  %}To{% endtrans %}</th>
+                            <th>{% trans from 'messages' %}From{% endtrans %}</th>
+                            <th>{% trans from 'messages' %}To{% endtrans %}</th>
                         </tr>
                         </thead>
                         <tbody>

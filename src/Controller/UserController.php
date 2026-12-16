@@ -58,7 +58,7 @@ class UserController extends AbstractController
     {
         return $this->render('user/index.html.twig', [
             'users' => $this->entityManager->getRepository(User::class)->search($userSearch),
-            'title' => 'Users',
+            'title' => $this->translator->trans('Users', [], 'user'),
             'totalPages' => ceil($this->entityManager->getRepository(User::class)->total($userSearch) / $userSearch->limit),
             'page' => $userSearch->page,
             'filterVariables' => ['search' => $userSearch->search],
@@ -447,7 +447,7 @@ class UserController extends AbstractController
                 $this->addFlash(self::SUCCESS, $this->translator->trans('New email successfully confirmed.', [], 'user'));
             }
         } else {
-            $this->addFlash(self::ERROR, $this->translator->trans('The confirmation link is expired.'));
+            $this->addFlash(self::ERROR, $this->translator->trans('The confirmation link is expired.', [], 'user'));
         }
         $this->entityManager->flush();
 
@@ -463,7 +463,7 @@ class UserController extends AbstractController
                 ->setUpdatedBy($this->getUser())
                 ->setUpdatedAt(new \DateTime());
 
-            $this->addFlash(self::SUCCESS, $this->translator->trans('Email has been successfully changed.'));
+            $this->addFlash(self::SUCCESS, $this->translator->trans('Email has been successfully changed.', [], 'user'));
 
             return true;
         }
@@ -485,7 +485,7 @@ class UserController extends AbstractController
                 $emailHistory->setOldEmailConfirmAt(new \DateTimeImmutable());
             }
             if (!$this->changeEmail($emailHistory)) {
-                $this->addFlash(self::SUCCESS, $this->translator->trans('Old email successfully confirmed.'));
+                $this->addFlash(self::SUCCESS, $this->translator->trans('Old email successfully confirmed.', [], 'user'));
             }
         } else {
             $this->addFlash(self::ERROR, $this->translator->trans('The confirmation link is expired.', [], 'user'));

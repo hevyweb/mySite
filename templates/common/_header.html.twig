@@ -1,32 +1,28 @@
 {% block header %}
-<header id="header" role="banner" class="mb-4">
-    <div class="navbar">
-        <div class="container-fluid">
-            <a href="{{ url('home') }}" class="navbar-brand">
-                <img src="{{ absolute_url('/logo.png') }}" alt="{% trans %}Dmytro Dzyuba{% endtrans %}">
-                <span class="navbar-title">{% trans %}Dmytro Dzyuba{% endtrans %}</span>
-            </a>
-            {% block user %}
-                <div class="user-control align-top">
+    <header class="site-header hex-pattern-bg">
+        <div class="container position-relative">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a href="/" class="brand-link d-flex align-items-center text-decoration-none gap-3">
+                    <img src="/logo.png"
+                         alt="{% trans %}Dmytro Dzyuba{% endtrans %}"
+                         class="brand-logo">
+                    <span class="brand-title">{% trans %}Dmytro{% endtrans %}<br class="d-sm-none"> {% trans %}Dzyuba{% endtrans %}</span>
+                </a>
+
+                <div class="d-flex align-items-center gap-2">
                     {% include 'common/language_switch.html.twig' %}
-                    {% if is_granted('ROLE_ADMIN') %}
-                        <a class="bottom-btn" id="user-admin-page" href="{{ url('admin-dashboard') }}" title="{% trans from 'dashboard' %}Admin panel{% endtrans %}">
-                            <i class="fa-solid fa-shield-halved"></i>
-                        </a>
-                    {% elseif is_granted('IS_AUTHENTICATED_FULLY') %}
-                        <a class="bottom-btn" id="user-profile" href="{{ url('user-edit-general') }}" title="{% trans from 'user' %}User profile{% endtrans %}">
-                            <i class="fa-solid fa-user"></i>
-                        </a>
-                    {% endif %}
-                    <button class="navbar-toggler btn d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-expanded="false" aria-controls="navbarCollapse">
-                        <i class="fa-solid fa-bars"></i>
+                    <button class="btn site-menu-toggler d-md-none"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#mainNavCollapse"
+                            aria-controls="mainNavCollapse"
+                            aria-expanded="false"
+                            aria-label="{% trans %}Toggle navigation{% endtrans %}">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     </button>
                 </div>
-            {% endblock %}
+            </div>
+            {% include 'common/menu.html.twig' %}
         </div>
-    </div>
-    <div class="main-menu navbar-light">
-        {% embed 'common/menu.html.twig' %}{% endembed %}
-    </div>
-</header>
+    </header>
 {% endblock %}

@@ -16,3 +16,6 @@ Are you sure that you want to delete selected messages?: Ви впевнені, 
 Mark as read: Позначити прочитаним
 Are you sure that you want to mark as read selected messages?: Ви впевнені, що ви хочете позначити як прочитані обрані повідомлення?
 You have new messages.: У вас є нові повідомлення.
+New messages: Нові повідомлення
+Please check admin panel.: Будь ласка, перевірте адмін панель.
+'You have %count% new message.|You have %count% new messages.': 'У Вас %count% нове повідомлення.|У Вас %count% нові повідомлення.|У Вас %count% нових повідомлень.'

@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 {% block content %}
-    <div id="blog">
-        {% include 'common/title.html.twig' with {title: 'Top Articles'|trans} %}
+    <div id="home">
+        <h1 class="heading-banner align-middle">{% trans %}Top Articles{% endtrans %}</h1>
         <div class="blog">
             {% include 'blog/items.html.twig' with {currentPage: 1, lastPage: 1} %}
         </div>

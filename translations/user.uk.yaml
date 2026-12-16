@@ -25,7 +25,7 @@ Find users: Знайти користувачів
 Name: Ім'я
 No users found in the DB: Користувачів в базі не знайдено
 Users: Користувачі
-No roles added to the system.: Жодної ролі додоно в систему.
+No roles added to the system: Жодної ролі не додано в систему.
 Recover password: Відновити пароль
 or: або
 Recover password request: Запит на відновлення пароля
@@ -56,10 +56,10 @@ We sent you a confirmation link on both of them.: Ми надіслали вам
 To confirm your new email please click the link below.: Щоб підтвердити свою нову електронну адресу, клацніть посилання нижче.
 Confirm old email: Підтвердити старий імейл
 To confirm your old email please click the link below.: Щоб підтвердити свою стару електронну адресу, клацніть посилання нижче.
-Email has been successfully changed: Емейл успішно змінено
+Email has been successfully changed.: Емейл успішно змінено.
 Old email successfully confirmed.: Старий імейл вдало підтверджено.
 New email successfully confirmed.: Новий імейл вдало підтверджено.
-You are going to change your current email to: Ви збираєтеся змінити свій поточний імейл на
+'You are going to change your current email to:': 'Ви збираєтеся змінити свій поточний імейл на:'
 User profile: Дані користувача
 Current password: Поточний пароль
 Current password is incorrect.: Поточний пароль - неправильний.
@@ -67,3 +67,4 @@ User password changed.: Пароль користувача змінено.
 You cannot be older than 100 years.: Вам не може бути більше 100 років.
 You must be at least 7 years old.: Вам повинно бути принаймні 7 років.
 After changing your email address, you will receive an email to both your old and new email addresses. The changes will only be applied after you confirm both emails.: "Після зміни емейл адреси ви отримаєте листа на обидві: стару і нову імейл адреси. Зміни будуть застосовані тільки після підтвердження обох листів."
+The confirmation link is expired.: Термін дії посилання для підтвердження закінчився.

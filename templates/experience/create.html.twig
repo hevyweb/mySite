@@ -6,7 +6,7 @@
     {title: 'Experiences' | trans, path: 'experience-list' },
     {title: title}
 ] %}
-{% include 'common/breadcrumbs.html.twig' with breadcrumbs %}
+{% include 'common/breadcrumbs.html.twig' %}
 <div class="admin-panel" id="experience">
     <div class="container">
         <div class="section-header text-center wow zoomIn" data-wow-delay="0.1s">
@@ -39,7 +39,7 @@
                 </div>
             </div>
             <div class="col-lg-4">
-                {% if experience.image is defined %}
+                {% if experience is defined and experience.image %}
                     <img src="/company/{{ experience.image }}" alt="" class="img-fluid"  />
                 {% endif %}
                 {{ form_row(form.image) }}

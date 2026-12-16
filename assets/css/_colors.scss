@@ -1,19 +1,34 @@
-$deepBlue: #0047AB;
-$tealGreen: #2ECC71;
-$cyan: #00A8C6;
-$lightGray: #F5F5F5;
-$white: #FFFFFF;
-$gray: #CCCCCC;
-$soft: #666666;
-$darkCharcoal: #333333;
-$brightYellow: #FFD700;
-$orange: #ff8d00;
-$red: #D34B4B;
+$white: #fff;
+$black: #000;
 
-.green {
-  color: $tealGreen;
-}
+$background: #282828;
+$fontColor: #e3e3e3;
+$darkBlue: #050c16;
 
-.soft {
-  color: $soft;
-}
+$gold: #d4a348;
+$gold-light: #f0c975;
+$amber: #f59e0b;
+$amber-light: #fbbf24;
+$amber-dark: #d97706;
+
+$sapphire-dark: #091326;
+$sapphire-mid: #10254a;
+$sapphire-bright: #1b4388;
+
+$surface: #161b22;
+$surface-hover: #1f2630;
+$surface-card: #131b28;
+$surface-deep: #0a101b;
+$surface-input: #152033;
+$surface-footer: #12161d;
+
+$line: #37404f;
+$line-light: rgba($white, 0.14);
+
+$text-light: #f3f4f6;
+$text-body: #cbd5e1;
+$text-soft: #94a3b8;
+$text-dark: #111827;
+
+$status-success: #34d399;
+$status-error: #f87171;

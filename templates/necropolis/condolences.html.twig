@@ -16,7 +16,7 @@
         {title: 'Admin panel' | trans([], 'dashboard'), path: 'admin-dashboard'},
         {title: 'Graves' | trans }
     ] %}
-    {% include 'common/breadcrumbs.html.twig' with breadcrumbs %}
+    {% include 'common/breadcrumbs.html.twig' %}
 
     <div class="admin-panel" id="necropolis">
         <div class="container">
@@ -30,7 +30,7 @@
                 {% if grave.getCondolences is not empty %}
                     <div class="table-responsive">
                         <table class="table table-hover table-striped align-middle">
-                            <thead class="table-light">
+                            <thead>
                             <tr>
                                 <th scope="col" style="width: 5%;">#</th>
                                 <th scope="col" style="width: 20%;">{% trans %}Author{% endtrans %}</th>
@@ -69,22 +69,19 @@
                                     </td>
                                     <td class="text-end">
                                         <div class="btn-group btn-group-sm" role="group">
-                                            {# Toggle Status Action Button #}
-                                            {% if condolence.isActive %}
-                                                <a href="{{ path('necropolis-condolences-toggle-status', {id: grave.getId, condolenceId: condolence.getId}) }}"
-                                                   class="btn btn-outline-warning"
-                                                   title="{% trans %}Deactivate{% endtrans %}">
-                                                    <i class="fa-solid fa-eye-slash"></i>
-                                                </a>
-                                            {% else %}
-                                                <a href="{{ path('necropolis-condolences-toggle-status', {id: grave.getId, condolenceId: condolence.getId}) }}"
-                                                   class="btn btn-outline-success"
-                                                   title="{% trans %}Activate{% endtrans %}">
-                                                    <i class="fa-solid fa-eye"></i>
-                                                </a>
-                                            {% endif %}
+                                            <form action="{{ path('necropolis-condolences-toggle-status', {id: grave.getId, condolenceId: condolence.getId}) }}" method="post" class="btn-group btn-group-sm">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('toggle-condolence') }}">
+                                                {% if condolence.isActive %}
+                                                    <button type="submit" class="btn btn-outline-warning" title="{% trans %}Deactivate{% endtrans %}">
+                                                        <i class="fa-solid fa-eye-slash"></i>
+                                                    </button>
+                                                {% else %}
+                                                    <button type="submit" class="btn btn-outline-success" title="{% trans %}Activate{% endtrans %}">
+                                                        <i class="fa-solid fa-eye"></i>
+                                                    </button>
+                                                {% endif %}
+                                            </form>
 
-                                            {# Delete Action Button #}
                                             <button type="button"
                                                     class="btn btn-outline-danger"
                                                     data-bs-toggle="modal"
@@ -94,7 +91,6 @@
                                             </button>
                                         </div>
 
-                                        {# DELETE CONFIRMATION MODAL #}
                                         <div class="modal fade text-start" id="deleteCondolenceModal-{{ condolence.getId }}" tabindex="-1" aria-hidden="true">
                                             <div class="modal-dialog modal-dialog-centered modal-sm">
                                                 <div class="modal-content text-center">
@@ -104,9 +100,12 @@
                                                         <p class="text-muted small">{% trans %}Do you really want to delete this condolence? This action cannot be undone.{% endtrans %}</p>
                                                         <div class="d-flex justify-content-center gap-2 mt-3">
                                                             <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">{% trans %}Cancel{% endtrans %}</button>
-                                                            <a href="{{ path('necropolis-condolences-delete', {id: grave.getId, condolenceId: condolence.getId}) }}" class="btn btn-danger btn-sm">
-                                                                <i class="fa-solid fa-trash me-1"></i> {% trans %}Delete{% endtrans %}
-                                                            </a>
+                                                            <form action="{{ path('necropolis-condolences-delete', {id: grave.getId, condolenceId: condolence.getId}) }}" method="post">
+                                                                <input type="hidden" name="_token" value="{{ csrf_token('delete-condolence') }}">
+                                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                                    <i class="fa-solid fa-trash me-1"></i> {% trans %}Delete{% endtrans %}
+                                                                </button>
+                                                            </form>
                                                         </div>
                                                     </div>
                                                 </div>

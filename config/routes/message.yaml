@@ -11,7 +11,9 @@ message-view:
 message-delete:
   controller: App\Controller\MessageController::delete
   path: administrator/message/delete
+  methods: [POST]
 
 message-seen:
   controller: App\Controller\MessageController::seen
   path: administrator/message/seen
+  methods: [POST]

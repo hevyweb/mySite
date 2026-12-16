@@ -1,7 +1,7 @@
-<h1>New messages</h1>
+{% trans_default_domain 'contactme' %}
+<h1>{{ 'New messages'|trans }}</h1>
 <div>
-    Please check admin panel. You have {{ newMessages }} new messages.
-    <div>
-        <a href="{{ url('message-list') }}">{{ url('message-list') }}</a>
-    </div>
+    <p>{{ 'You have %count% new message.|You have %count% new messages.'|trans({'%count%': newMessages}) }}</p>
+    <p>{{ 'Please check admin panel.'|trans }}</p>
+    <p><a href="{{ url('message-list') }}">{{ url('message-list') }}</a></p>
 </div>

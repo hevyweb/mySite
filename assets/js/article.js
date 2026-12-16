@@ -9,10 +9,6 @@ jQuery(function($){
         );
     });
 
-    $('#delete-articles').click(function () {
-        $('#article-list').submit();
-    });
-    
     setInterval(function(){
         let form = $('form').serialize();
 

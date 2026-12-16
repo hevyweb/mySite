@@ -1,12 +1,19 @@
 {% extends 'base.html.twig' %}
 {% trans_default_domain 'security' %}
-
+{% set title = 'Error occurred.'|trans %}
 {% block content %}
     <div id="access_denied">
         <h2>{% trans %}Error occurred.{% endtrans %}</h2>
         <div>
-            {% trans %}Some unpredicted error occurred. Please try again later or contact administrator.{% endtrans %}
+            <div class="alert alert-danger" role="alert">
+                {% trans %}Some unpredicted error occurred. Please try again later or contact administrator.{% endtrans %}
+            </div>
         </div>
-        <div><a href="mailto:{{ app.request.server.get('EMAIL_FROM') }}">{{ app.request.server.get('EMAIL_FROM') }}</a></div>
+        <div class="text-center">
+            <img src="/images/500.jpeg" class="img-fluid" alt="{% trans %}Error occurred.{% endtrans %}" />
+        </div>
+        <div class="d-flex">
+            <a href="mailto:{{ contact_email }}" class="btn btn-success mt-3 ms-auto">{{ contact_email }}</a>
+        </div>
     </div>
 {% endblock %}

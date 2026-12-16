@@ -1,0 +1,78 @@
+.pagination {
+  --bs-pagination-border-radius: 8px;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+
+  .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.4rem;
+    height: 2.4rem;
+    padding: 0 0.55rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1;
+    color: $text-body;
+    background-color: $surface;
+    border: 1px solid $line-light;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba($black, 0.28);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+      background-color: $surface-hover;
+      color: $white;
+      border-color: rgba($amber, 0.55);
+      transform: translateY(-1px);
+    }
+
+    &:focus,
+    &:focus-visible {
+      background-color: $surface-hover;
+      color: $white;
+      border-color: $amber;
+      box-shadow: 0 0 0 2px rgba($amber, 0.22);
+    }
+
+    svg {
+      display: block;
+      width: 0.85em;
+      height: 0.85em;
+    }
+  }
+
+  .active > .page-link,
+  .page-link.active {
+    background: linear-gradient(180deg, $amber-light 0%, $amber 100%);
+    color: $text-dark;
+    border-color: $amber-light;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba($amber, 0.35);
+
+    &:hover,
+    &:focus,
+    &:focus-visible {
+      background: linear-gradient(180deg, $amber 0%, $amber-dark 100%);
+    }
+  }
+
+  .disabled > .page-link,
+  .page-link.disabled {
+    background-color: rgba($surface, 0.55);
+    color: rgba($text-body, 0.4);
+    border-color: rgba($white, 0.07);
+    box-shadow: none;
+    pointer-events: none;
+    transform: none;
+  }
+
+  .sep-dots {
+    display: inline-block;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    user-select: none;
+  }
+}

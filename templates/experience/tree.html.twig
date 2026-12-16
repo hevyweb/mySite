@@ -1,36 +1,60 @@
 {% extends 'base.html.twig' %}
 {% trans_default_domain 'experience' %}
-
-{% block controllerHeaders %}
+{% block stylesheets %}
+    {{ parent() }}
     {{ encore_entry_link_tags('css/experience') }}
 {% endblock %}
-
+{% block javascripts %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('js/experience') }}
+{% endblock %}
 {% block content %}
-{% include 'common/title.html.twig' %}
-
-<div class="experience" id="experience">
-    <div class="container">
+<div class="experience hex-experience experience-page-main" id="experience">
+    <div class="page-title exp-page-title">
+        <h1 class="align-middle">{{ title }}</h1>
+        <div class="exp-title-divider" aria-hidden="true">
+            <span class="exp-hex-mark"></span>
+        </div>
+    </div>
+    <div class="exp-timeline-view">
         <div class="timeline">
             {% if experiences|length %}
                 {% for n, experience in experiences %}
-                <div class="timeline-item {{ n%2 ? 'left slideInLeft' : 'right slideInRight'}} wow" data-wow-delay="0.1s">
-                    <div class="timeline-text">
+                    <a href="#{{ experience.id }}" class="timeline-item {{ n%2 ? 'left' : 'right'}}" >
                         <div class="timeline-date">
                             {{ experience.fromDate|date('F')|trans }} {{ experience.fromDate|date('Y') }} -
                             {{ experience.toDate|date('F')|trans }} {{ experience.toDate|date('Y') }}
                         </div>
-                        <h2>{{ experience.name }}</h2>
-                        <h4>{{ experience.company }}, {{ experience.location }}</h4>
-                        <p>
-                            {% if experience.image is defined %}
-                                <img src="{{ absolute_url('/company/'~ experience.image) }}" class="img-thumbnail company-thumbnail float-start"
-                                     alt="{{ experience.company }}" />
-                            {% endif %}
-                            {{ experience.description }}
-                        </p>
-                        <div class="clearfix"></div>
-                    </div>
-                </div>
+                        <div class="timeline-text">
+                            <div class="exp-image">
+                                {% if experience.image %}
+                                    <img src="{{ absolute_url('/company/'~ experience.image) }}" class="img-thumbnail company-thumbnail"
+                                         alt="{{ experience.company }}" />
+                                {% endif %}
+                            </div>
+                            <div class="exp-details">
+                                <div class="exp-card-head">
+                                    <h2>{{ experience.name }}</h2>
+                                    <h4>{{ experience.company }}, {{ experience.location }}</h4>
+                                </div>
+                                <div class="exp-collapse" id="exp-body-{{ experience.id }}">
+                                    <div class="exp-collapse-inner">
+                                        <div class="exp-full-text">{{ experience.description }}</div>
+                                    </div>
+                                </div>
+                                <div class="exp-toggle-wrap">
+                                    <button type="button" class="btn-exp-toggle" aria-expanded="false" aria-controls="exp-body-{{ experience.id }}">
+                                        <span class="exp-btn-text">
+                                            {% trans %}More details{% endtrans %}
+                                        </span>
+                                        <i class="fa-solid fa-caret-down btn-key"></i>
+                                        <i class="fa-solid fa-caret-up btn-key hidden"></i>                                                                
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="clr"></div>
+                        </div>
+                    </a>
                 {% endfor %}
             {% endif %}
         </div>

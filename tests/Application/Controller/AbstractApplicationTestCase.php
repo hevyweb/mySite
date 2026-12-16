@@ -37,6 +37,13 @@ abstract class AbstractApplicationTestCase extends WebTestCase
         return $this->logInUser($adminUserName);
     }
 
+    protected function getCsrfToken(string $url, string $action = '/delete'): string
+    {
+        $crawler = $this->client->request('GET', $url);
+
+        return (string) $crawler->filter('form[action*="'.$action.'"] input[name="_token"]')->first()->attr('value');
+    }
+
     protected function getUser(string $userName): User
     {
         /**

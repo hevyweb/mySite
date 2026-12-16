@@ -10,7 +10,7 @@
         {title: 'Admin panel' | trans([], 'dashboard'), path: 'admin-dashboard'},
         {title: 'Graves' | trans }
     ] %}
-    {% include 'common/breadcrumbs.html.twig' with breadcrumbs %}
+    {% include 'common/breadcrumbs.html.twig' %}
     <div class="admin-panel" id="necropolis">
         <div class="container">
             <div class="section-header text-center wow zoomIn" data-wow-delay="0.1s">
@@ -80,9 +80,12 @@
                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                                             {% trans from 'messages' %}Скасувати{% endtrans %}
                                         </button>
-                                        <a href="{{ path('necropolis-delete', {'id': grave.id}) }}" class="btn btn-danger">
-                                            {% trans from 'messages' %}Видалити{% endtrans %}
-                                        </a>
+                                        <form action="{{ path('necropolis-delete', {'id': grave.id}) }}" method="post">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete-grave') }}">
+                                            <button type="submit" class="btn btn-danger">
+                                                {% trans from 'messages' %}Видалити{% endtrans %}
+                                            </button>
+                                        </form>
                                     </div>
                                 </div>
                             </div>
