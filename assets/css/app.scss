@@ -1,4 +1,5 @@
 @import "_colors";
+@import "_forms";
 
 $primary: $amber;
 $font-family-sans-serif: 'Montserrat', sans-serif;
@@ -117,8 +118,7 @@ $border-color-dark: $line;
 }
 
 .box-container,
-.user-form-body,
-.login_form {
+.user-form-body {
     width: 340px;
     max-width: 100%;
     margin: 2rem auto;
@@ -130,6 +130,91 @@ $border-color-dark: $line;
     h1 {
         margin: 1.25rem 0;
         font-size: 1.25rem;
+    }
+}
+
+.login_form {
+    width: 380px;
+    max-width: calc(100% - 24px);
+    margin: 3rem auto;
+    padding: 2rem 2rem 1.75rem;
+    text-align: center;
+    @include dark-card;
+
+    .login-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 1rem;
+        font-size: 1.4rem;
+        color: $amber;
+        background: rgba($amber, 0.1);
+        border: 1px solid rgba($amber, 0.35);
+        border-radius: 50%;
+    }
+
+    h1 {
+        margin: 0 0 1.5rem;
+        font-size: 1.25rem;
+    }
+
+    .alert {
+        font-size: 13px;
+        text-align: left;
+    }
+
+    .input-group {
+        border-radius: 8px;
+        transition: box-shadow 0.2s ease;
+
+        &:focus-within {
+            box-shadow: 0 0 8px rgba($amber, 0.25);
+
+            .input-group-text {
+                color: $amber;
+                border-color: rgba($amber, 0.65);
+            }
+        }
+    }
+
+    .input-group-text {
+        width: 46px;
+        justify-content: center;
+        color: $text-soft;
+        background-color: $surface-input;
+        border: 1px solid rgba($white, 0.12);
+        border-right: 0;
+        border-radius: 8px 0 0 8px;
+        transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .form-control {
+        @include dark-input;
+        border-left: 0;
+        border-radius: 0 8px 8px 0;
+
+        &:focus {
+            box-shadow: none;
+        }
+    }
+
+    .btn-primary {
+        @include amber-button;
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    .recover-password {
+        display: inline-block;
+        margin-top: 1.25rem;
+        font-size: 13px;
+        color: $text-soft;
+
+        &:hover {
+            color: $amber-light;
+        }
     }
 }
 
