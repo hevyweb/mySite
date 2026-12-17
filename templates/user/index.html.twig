@@ -11,11 +11,11 @@
         <div class="section-header">
             <h1>{% trans %}Users{% endtrans %}</h1>
         </div>
-        <form method="get" action="{{ path('user-list') }}" class="quick-search">
-            <div class="input-group">
-                <input type="search" class="form-control" aria-label="{% trans from 'messages' %}Search{% endtrans%}" value="{{ filterVariables.search }}" name="search" />
-                <button type="submit" class="btn btn-sm btn-primary" title="{% trans %}Find users{% endtrans %}">
-                    <i class="fas fa-search"></i>
+        <form method="get" action="{{ path('user-list') }}">
+            <div class="input-group quick-search">
+                <input type="search" class="form-control" placeholder="{% trans from 'messages' %}Search{% endtrans %}" aria-label="{% trans from 'messages' %}Search{% endtrans %}" value="{{ filterVariables.search }}" name="search">
+                <button type="submit" class="btn btn-primary" title="{% trans %}Find users{% endtrans %}">
+                    <i class="fas fa-search" aria-hidden="true"></i>
                 </button>
             </div>
         </form>
