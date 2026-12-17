@@ -133,10 +133,10 @@ class ExperienceFixtures extends Fixture implements FixtureGroupInterface
             ],
         ];
 
-        for ($n = 0; $n < 10; ++$n) {
+        foreach ($companies[$locale] as $n => $company) {
             $experience = new Experience();
             $experience->setLocale($locale)
-                ->setCompany($companies[$locale][$n])
+                ->setCompany($company)
                 ->setDescription($descriptions[$locale][$n])
                 ->setName($titles[$locale][$n])
                 ->setFromDate((clone $baseDate)->modify("+{$n} years"))
