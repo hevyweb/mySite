@@ -7,7 +7,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\IdGenerator\UuidGenerator;
-use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity]
 class Grave
@@ -16,8 +16,7 @@ class Grave
     #[ORM\Column(type: 'uuid', unique: true)]
     #[ORM\GeneratedValue(strategy: 'CUSTOM')]
     #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
-    #[Assert\Uuid]
-    private ?string $id = null;
+    private ?Uuid $id = null;
 
     #[ORM\Column(name: 'first_name', length: 255)]
     private string $firstName;
@@ -99,7 +98,7 @@ class Grave
 
     public function getId(): ?string
     {
-        return $this->id;
+        return $this->id?->toRfc4122();
     }
 
     public function getFirstName(): string
