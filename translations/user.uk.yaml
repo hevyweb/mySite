@@ -33,11 +33,9 @@ Greetings: Вітаю,
 You or someone else may have created a request to change your password.: Ви або можливо хтось інший створив запит на відновнення пароля.
 If you haven't done so, please contact support or simply ignore this email.: Якщо ви цього не робили, зверніться в службу підтримки або просто проігноруйте цей лист.
 However, if you really want to change your password, click on the link below.: Проте, якщо ви дійсно бажаєте відновити пароль, натисніть на посилання нижче.
-We will send you newly generated password.: Ми надішлемо вам новий пароль.
+You will be able to set a new password.: Ви зможете встановити новий пароль.
 Have a nice day: Слава Україні!
 Either the username or email field must be set: Одне з двох полів (логін чи імейл) не повинно бути порожнім.
-We generated a new password for you.: Ми згенерували для вас новий пароль.
-If you want to change this password please follow the link bellow after sign in.: Якщо ви бажаєте змінити цей пароль, пройдіть за посиланням нижче після того як залогінитесь.
 Repeat password: Підтвердити пароль
 This is the final step of sign up.: Це останній крок реєстрації.
 Please follow the link bellow to confirm you email.: Перейдіть, будь ласка, за посиланням нижче, щоб підтвердити свій імейл.
@@ -48,7 +46,6 @@ User password changed: Пароль користувача змінено.
 Your email is confirmed. Enter your username "%username%" and password that you created during registration to login.: Ваш email підтверджено. Введіть свій логін "%username%" та пароль, який ви використали під час реєстрації, для входу.
 We have sent an email with a password reset request to the email address provided.: Ми надіслали емейл з запитом на відновлення пароля на вказану електронну адресу.
 'We also remind you that your username is:': 'Ми також нагадуємо, що ваш логін:'
-A new password has been sent to your email.: Новий пароль надіслано на ваш емейл.
 Confirm New Email: Підтвердіть новий імейл
 You requested email change.: Ви надіслали запит на зміну електронної адреси.
 'For the security reason to change the email you should confirm both emails: an old one and a new one.': 'З міркувань безпеки, щоб змінити адресу електронної пошти, необхідно підтвердити обидві адреси: стару та нову.'
@@ -68,3 +65,9 @@ You cannot be older than 100 years.: Вам не може бути більше 
 You must be at least 7 years old.: Вам повинно бути принаймні 7 років.
 After changing your email address, you will receive an email to both your old and new email addresses. The changes will only be applied after you confirm both emails.: "Після зміни емейл адреси ви отримаєте листа на обидві: стару і нову імейл адреси. Зміни будуть застосовані тільки після підтвердження обох листів."
 The confirmation link is expired.: Термін дії посилання для підтвердження закінчився.
+Set new password: Встановити новий пароль
+Password changed: Пароль змінено
+Your password has been changed.: Ваш пароль було змінено.
+Your password has been changed. You can sign in now.: Ваш пароль змінено. Тепер ви можете увійти.
+The password reset link is invalid or has expired.: Посилання для відновлення пароля недійсне або його термін дії минув.
+If you did not do this, recover your password using the link below and contact support.: Якщо це були не ви, відновіть пароль за посиланням нижче та зверніться до підтримки.

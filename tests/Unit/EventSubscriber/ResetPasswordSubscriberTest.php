@@ -54,14 +54,10 @@ class ResetPasswordSubscriberTest extends TestCase
             ->method('getUser')
             ->willReturn($user);
 
-        $event->expects($this->once())
-            ->method('getPassword')
-            ->willReturn('secure-plain-password-123');
-
         $this->translator->expects($this->once())
             ->method('trans')
-            ->with('New password', [], 'user')
-            ->willReturn('New password');
+            ->with('Password changed', [], 'user')
+            ->willReturn('Password changed');
 
         $this->templatedEmail->expects($this->once())
             ->method('to')
@@ -75,7 +71,7 @@ class ResetPasswordSubscriberTest extends TestCase
 
         $this->templatedEmail->expects($this->once())
             ->method('subject')
-            ->with('New password')
+            ->with('Password changed')
             ->willReturnSelf();
 
         $this->templatedEmail->expects($this->once())
@@ -87,7 +83,6 @@ class ResetPasswordSubscriberTest extends TestCase
             ->method('context')
             ->with([
                 'user' => $user,
-                'password' => 'secure-plain-password-123',
             ])
             ->willReturnSelf();
 

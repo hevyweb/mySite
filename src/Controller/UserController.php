@@ -16,6 +16,7 @@ use App\Exception\UserNotFoundException;
 use App\Form\User\EditUserType;
 use App\Form\User\RecoverPasswordType;
 use App\Form\User\RegistrationType;
+use App\Form\User\ResetPasswordType;
 use App\Form\User\UserPasswordsType;
 use App\Service\StringService;
 use App\Traits\FlashMessageTrait;
@@ -403,37 +404,45 @@ class UserController extends AbstractController
 
     public function resetPassword(
         string $token,
+        Request $request,
         UserPasswordHasherInterface $passwordHasher,
     ): Response {
         $user = $this->entityManager->getRepository(User::class)->findOneBy(['recovery' => $token]);
-        if ($user && $this->isRecoveryTokenValid($user)) {
-            $newPassword = $this->strings->generateRandomString();
+        if (!$user || !$this->isRecoveryTokenValid($user)) {
+            if ($user) {
+                $user->setRecovery(null);
+                $this->entityManager->flush();
+                $this->logger->warning('User "'.$user->getUsername().'" is trying to use expired recovery token.');
+            } else {
+                usleep(mt_rand(0, self::ANTI_BRUT_FORCE_COOL_DOWN));
+                $this->logger->warning('Someone is trying to use recovery token that does not exist "'.substr($token, 0, 64).'".');
+            }
+            $this->addFlash(self::ERROR, $this->translator->trans('The password reset link is invalid or has expired.', [], 'user'));
+
+            return $this->redirectToRoute('user-recover-password');
+        }
+
+        $form = $this->createForm(ResetPasswordType::class);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
             $user
-                ->setPassword($passwordHasher->hashPassword($user, $newPassword))
+                ->setPassword($passwordHasher->hashPassword($user, $form->get('newPassword')->getData()))
                 ->setUpdatedAt(new \DateTime())
                 ->setUpdatedBy($user)
                 ->setRecovery(null)
                 ->setRecoveredAt(null);
-
             $this->entityManager->flush();
 
-            $event = new ResetPasswordEvent($user, $newPassword);
-            $this->dispatcher->dispatch($event);
-        } elseif ($user) {
-            $user->setRecovery(null);
-            $this->entityManager->flush();
-            $this->logger->warning('User "'.$user->getUsername().'" is trying to use expired recovery token.');
-        } else {
-            usleep(mt_rand(0, self::ANTI_BRUT_FORCE_COOL_DOWN));
-            $this->logger->warning('Someone is trying to use recovery token that does not exist "'.substr($token, 0, 64).'".');
+            $this->dispatcher->dispatch(new ResetPasswordEvent($user));
+            $this->addFlash(self::SUCCESS, $this->translator->trans('Your password has been changed. You can sign in now.', [], 'user'));
+
+            return $this->redirectToRoute('user-login');
         }
-        $this->addFlash(self::SUCCESS, $this->translator->trans(
-            'A new password has been sent to your email.',
-            [],
-            'user'
-        ));
 
-        return $this->redirectToRoute('home');
+        return $this->render('user/reset_password.html.twig', [
+            'title' => $this->translator->trans('Set new password', [], 'user'),
+            'form' => $form->createView(),
+        ]);
     }
 
     private function isRecoveryTokenValid(User $user): bool

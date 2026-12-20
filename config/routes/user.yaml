@@ -38,6 +38,7 @@ user-recover-password:
 
 user-reset-password:
   path: /change_password/{token}
+  methods: [GET, POST]
   controller: App\Controller\UserController::resetPassword
   requirements:
     token: '[a-zA-Z0-9\-]{64}'

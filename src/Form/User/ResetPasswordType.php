@@ -2,16 +2,17 @@
 
 namespace App\Form\User;
 
-use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * @extends AbstractType<User>
+ * @extends AbstractType<array{newPassword: string}>
  */
 class ResetPasswordType extends AbstractType
 {
@@ -23,25 +24,37 @@ class ResetPasswordType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('password', PasswordType::class)
-            ->add('plainPassword', RepeatedType::class, [
+            ->add('newPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
+                'invalid_message' => $this->translator->trans('The password fields must match.', [], 'user'),
                 'first_options' => [
                     'label' => $this->translator->trans('New password', [], 'user'),
+                    'attr' => [
+                        'autocomplete' => 'new-password',
+                        'maxlength' => 32,
+                    ],
                 ],
                 'second_options' => [
                     'label' => $this->translator->trans('Repeat new password', [], 'user'),
+                    'attr' => [
+                        'autocomplete' => 'new-password',
+                        'maxlength' => 32,
+                    ],
                 ],
-                'required' => false,
+                'constraints' => [
+                    new NotBlank(),
+                    new Length([
+                        'max' => 32,
+                    ]),
+                ],
+                'required' => true,
+            ])
+            ->add('submit', SubmitType::class, [
+                'label' => $this->translator->trans('Set new password', [], 'user'),
+                'attr' => [
+                    'class' => 'btn btn-primary submit-btn mt-3',
+                ],
             ])
         ;
-    }
-
-    #[\Override]
-    public function configureOptions(OptionsResolver $resolver): void
-    {
-        $resolver->setDefaults([
-            'data_class' => User::class,
-        ]);
     }
 }

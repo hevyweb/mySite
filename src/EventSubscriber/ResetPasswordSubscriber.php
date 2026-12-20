@@ -34,11 +34,10 @@ readonly class ResetPasswordSubscriber implements EventSubscriberInterface
         $email = $this->templatedEmail
             ->to(new Address($user->getEmail(), $user->getFullName()))
             ->from($this->from)
-            ->subject($this->translator->trans('New password', [], 'user'))
+            ->subject($this->translator->trans('Password changed', [], 'user'))
             ->htmlTemplate('email/reset-password.html.twig')
             ->context([
                 'user' => $user,
-                'password' => $event->getPassword(),
             ]);
 
         $this->mailer->send($email);

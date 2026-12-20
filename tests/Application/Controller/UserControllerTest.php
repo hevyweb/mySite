@@ -676,16 +676,95 @@ class UserControllerTest extends AbstractApplicationTestCase
         $user->setRecoveredAt(new \DateTime());
         $this->entityManager->flush();
         $oldPassword = $user->getPassword();
-        $updateDate = $user->getUpdatedAt();
 
-        $this->client->request('GET', $this->router->generate('user-reset-password', ['token' => $token]));
-        $this->assertResponseRedirects($this->router->generate('home'));
-        $this->entityManager->refresh($user);
+        $crawler = $this->client->request('GET', $this->router->generate('user-reset-password', ['token' => $token]));
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('h1', 'Set new password');
 
-        $this->assertTrue($oldPassword !== $user->getPassword());
-        $this->assertTrue($updateDate !== $user->getUpdatedAt());
+        $form = $crawler->selectButton('Set new password')->form([
+            'reset_password[newPassword][first]' => 'chosen password',
+            'reset_password[newPassword][second]' => 'chosen password',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects($this->router->generate('user-login'));
+
+        $user = $this->getUser('user');
+        $this->assertNotSame($oldPassword, $user->getPassword());
+        /** @var UserPasswordHasherInterface $hasher */
+        $hasher = $this->getContainer()->get(UserPasswordHasherInterface::class);
+        $this->assertTrue($hasher->isPasswordValid($user, 'chosen password'));
         $this->assertNull($user->getRecovery());
         $this->assertNull($user->getRecoveredAt());
+
+        $this->client->followRedirect();
+        $this->assertSelectorTextContains('.toast-body', 'Your password has been changed. You can sign in now.');
+    }
+
+    public function testResetPasswordGetDoesNotChangePassword(): void
+    {
+        $token = str_repeat('aA-zA123', 8);
+
+        $user = $this->getUser('user');
+        $user->setRecovery($token);
+        $user->setRecoveredAt(new \DateTime());
+        $this->entityManager->flush();
+        $oldPassword = $user->getPassword();
+
+        $this->client->request('GET', $this->router->generate('user-reset-password', ['token' => $token]));
+        $this->assertResponseIsSuccessful();
+
+        $user = $this->getUser('user');
+        $this->assertSame($oldPassword, $user->getPassword());
+        $this->assertSame($token, $user->getRecovery());
+    }
+
+    public function testResetPasswordMismatchKeepsToken(): void
+    {
+        $token = str_repeat('aA-zA123', 8);
+
+        $user = $this->getUser('user');
+        $user->setRecovery($token);
+        $user->setRecoveredAt(new \DateTime());
+        $this->entityManager->flush();
+        $oldPassword = $user->getPassword();
+
+        $crawler = $this->client->request('GET', $this->router->generate('user-reset-password', ['token' => $token]));
+        $form = $crawler->selectButton('Set new password')->form([
+            'reset_password[newPassword][first]' => 'chosen password',
+            'reset_password[newPassword][second]' => 'other password',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('.form_validation_error', 'The password fields must match.');
+
+        $user = $this->getUser('user');
+        $this->assertSame($oldPassword, $user->getPassword());
+        $this->assertSame($token, $user->getRecovery());
+    }
+
+    public function testResetPasswordRequiresCsrfToken(): void
+    {
+        $token = str_repeat('aA-zA123', 8);
+
+        $user = $this->getUser('user');
+        $user->setRecovery($token);
+        $user->setRecoveredAt(new \DateTime());
+        $this->entityManager->flush();
+        $oldPassword = $user->getPassword();
+
+        $this->client->request('POST', $this->router->generate('user-reset-password', ['token' => $token]), [
+            'reset_password' => [
+                'newPassword' => [
+                    'first' => 'chosen password',
+                    'second' => 'chosen password',
+                ],
+            ],
+        ]);
+        $this->assertResponseIsSuccessful();
+
+        $user = $this->getUser('user');
+        $this->assertSame($oldPassword, $user->getPassword());
+        $this->assertSame($token, $user->getRecovery());
     }
 
     public function testResetPasswordExpiredToken(): void
@@ -699,12 +778,14 @@ class UserControllerTest extends AbstractApplicationTestCase
         $oldPassword = $user->getPassword();
 
         $this->client->request('GET', $this->router->generate('user-reset-password', ['token' => $token]));
-        $this->assertResponseRedirects($this->router->generate('home'));
+        $this->assertResponseRedirects($this->router->generate('user-recover-password'));
 
         $user = $this->getUser('user');
         $this->assertSame($oldPassword, $user->getPassword());
         $this->assertNull($user->getRecovery());
-        $this->assertEmailCount(0);
+
+        $this->client->followRedirect();
+        $this->assertSelectorTextContains('.toast-body', 'The password reset link is invalid or has expired.');
     }
 
     public function testConfirmEmailChangeSuccess(): void
@@ -802,10 +883,10 @@ class UserControllerTest extends AbstractApplicationTestCase
 
     public function testRecoveryTokenNotFound(): void
     {
-        $this->logInUser();
         $this->client->request('GET', $this->router->generate('user-reset-password', ['token' => 'qVP08TKzb3docoztxJJP-jxZL3D1oBMbqIq8JLQ-ohfLjPNGUe9-Ls662mDjpzRd']));
+        $this->assertResponseRedirects($this->router->generate('user-recover-password'));
         $this->client->followRedirect();
-        $this->assertSelectorTextContains('.toast-body', 'A new password has been sent to your email.');
+        $this->assertSelectorTextContains('.toast-body', 'The password reset link is invalid or has expired.');
     }
 
     public function testConfirmNewEmailNotFound(): void
