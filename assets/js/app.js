@@ -20,6 +20,7 @@ $(function($){
     tinymce.init({
         selector: '.html-editor',
         images_upload_url: '/administrator/images/upload',
+        images_file_types: 'jpg,jpeg,png',
         automatic_uploads: true,
         setup: function (editor) {
             editor.on('change', function () {

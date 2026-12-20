@@ -10,21 +10,23 @@ readonly class FileManager implements FileManagerInterface
 {
     public function __construct(
         private Filesystem $filesystem,
+        private FileAntiVirusInterface $antiVirus,
     ) {
     }
 
     #[\Override]
     public function save(UploadedFile $file, string $destination): string
     {
-        if ($file->isFile()) {
-            $this->checkAndCreateFolder($destination);
-            $fileName = $this->generateUniqueFilename($file->getClientOriginalExtension(), $destination);
-            $this->filesystem->copy($file->getPathname(), $destination.DIRECTORY_SEPARATOR.$fileName);
-
-            return $fileName;
-        } else {
+        if (!$file->isFile()) {
             throw new UploadException('File is not uploaded.');
         }
+
+        $image = $this->antiVirus->sanitize($file->getPathname());
+        $this->checkAndCreateFolder($destination);
+        $fileName = $this->generateUniqueFilename($image['extension'], $destination);
+        $this->filesystem->dumpFile($destination.DIRECTORY_SEPARATOR.$fileName, $image['content']);
+
+        return $fileName;
     }
 
     #[\Override]

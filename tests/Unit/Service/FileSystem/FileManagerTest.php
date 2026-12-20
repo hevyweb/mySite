@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\FileSystem;
 
+use App\Exception\InvalidImageException;
+use App\Service\FileSystem\FileAntiVirusInterface;
 use App\Service\FileSystem\FileManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -14,15 +16,17 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 final class FileManagerTest extends TestCase
 {
     private Filesystem&MockObject $filesystem;
+    private FileAntiVirusInterface&MockObject $antiVirus;
     private FileManager $fileManager;
 
     protected function setUp(): void
     {
         $this->filesystem = $this->createMock(Filesystem::class);
-        $this->fileManager = new FileManager($this->filesystem);
+        $this->antiVirus = $this->createMock(FileAntiVirusInterface::class);
+        $this->fileManager = new FileManager($this->filesystem, $this->antiVirus);
     }
 
-    public function testSaveCopiesFileAndCreatesFolderWhenDirectoryDoesNotExist(): void
+    public function testSaveWritesSanitizedImageAndCreatesFolderWhenDirectoryDoesNotExist(): void
     {
         $destination = '/var/www/uploads';
         $sourcePath = '/tmp/php1234';
@@ -31,12 +35,16 @@ final class FileManagerTest extends TestCase
         $uploadedFile->expects($this->once())
             ->method('isFile')
             ->willReturn(true);
-        $uploadedFile->expects($this->once())
-            ->method('getClientOriginalExtension')
-            ->willReturn('jpg');
+        $uploadedFile->expects($this->never())
+            ->method('getClientOriginalExtension');
         $uploadedFile->expects($this->once())
             ->method('getPathname')
             ->willReturn($sourcePath);
+
+        $this->antiVirus->expects($this->once())
+            ->method('sanitize')
+            ->with($sourcePath)
+            ->willReturn(['content' => 'clean-image', 'extension' => 'jpg']);
 
         $this->filesystem->expects($this->exactly(2))
             ->method('exists')
@@ -46,11 +54,13 @@ final class FileManagerTest extends TestCase
             ->method('mkdir')
             ->with($destination);
 
+        $this->filesystem->expects($this->never())
+            ->method('copy');
+
         $capturedTarget = null;
         $this->filesystem->expects($this->once())
-            ->method('copy')
+            ->method('dumpFile')
             ->with(
-                $sourcePath,
                 $this->callback(static function (string $target) use ($destination, &$capturedTarget): bool {
                     $capturedTarget = $target;
 
@@ -58,7 +68,8 @@ final class FileManagerTest extends TestCase
                         '#^'.preg_quote($destination.DIRECTORY_SEPARATOR, '#').'[a-f0-9]+\.jpg$#',
                         $target
                     );
-                })
+                }),
+                'clean-image'
             );
 
         $result = $this->fileManager->save($uploadedFile, $destination);
@@ -74,8 +85,11 @@ final class FileManagerTest extends TestCase
 
         $uploadedFile = $this->createMock(UploadedFile::class);
         $uploadedFile->method('isFile')->willReturn(true);
-        $uploadedFile->method('getClientOriginalExtension')->willReturn('png');
+        $uploadedFile->method('getClientOriginalExtension')->willReturn('php');
         $uploadedFile->method('getPathname')->willReturn($sourcePath);
+
+        $this->antiVirus->method('sanitize')
+            ->willReturn(['content' => 'clean-image', 'extension' => 'png']);
 
         $this->filesystem->expects($this->exactly(2))
             ->method('exists')
@@ -85,11 +99,30 @@ final class FileManagerTest extends TestCase
             ->method('mkdir');
 
         $this->filesystem->expects($this->once())
-            ->method('copy');
+            ->method('dumpFile');
 
         $result = $this->fileManager->save($uploadedFile, $destination);
 
         self::assertMatchesRegularExpression('/^[a-f0-9]+\.png$/', $result);
+    }
+
+    public function testSaveWritesNothingWhenFileIsNotAnImage(): void
+    {
+        $uploadedFile = $this->createMock(UploadedFile::class);
+        $uploadedFile->method('isFile')->willReturn(true);
+        $uploadedFile->method('getPathname')->willReturn('/tmp/php1234');
+
+        $this->antiVirus->expects($this->once())
+            ->method('sanitize')
+            ->willThrowException(new InvalidImageException('The file is not a valid JPEG or PNG image.'));
+
+        $this->filesystem->expects($this->never())->method('mkdir');
+        $this->filesystem->expects($this->never())->method('copy');
+        $this->filesystem->expects($this->never())->method('dumpFile');
+
+        $this->expectException(InvalidImageException::class);
+
+        $this->fileManager->save($uploadedFile, '/var/www/uploads');
     }
 
     public function testSaveThrowsUploadExceptionWhenFileIsNotValidFile(): void
@@ -99,7 +132,8 @@ final class FileManagerTest extends TestCase
             ->method('isFile')
             ->willReturn(false);
 
-        $this->filesystem->expects($this->never())->method('copy');
+        $this->antiVirus->expects($this->never())->method('sanitize');
+        $this->filesystem->expects($this->never())->method('dumpFile');
         $this->filesystem->expects($this->never())->method('mkdir');
 
         $this->expectException(UploadException::class);

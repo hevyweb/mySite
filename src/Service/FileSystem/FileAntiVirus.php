@@ -2,28 +2,41 @@
 
 namespace App\Service\FileSystem;
 
+use App\Exception\InvalidImageException;
+
 class FileAntiVirus implements FileAntiVirusInterface
 {
-    public function __construct(private string $env)
-    {
-    }
+    public const array FORMATS = [
+        'JPEG' => 'jpg',
+        'PNG' => 'png',
+    ];
 
     /**
-     * @throws \ImagickException
+     * @return array{content: string, extension: string}
+     *
+     * @throws InvalidImageException
      */
     #[\Override]
-    public function sanitize(string $fileName, string $destination): bool
+    public function sanitize(string $filePath): array
     {
-        if ('test' === $this->env) {
-            return true;
+        foreach (self::FORMATS as $format => $extension) {
+            $imagick = new \Imagick();
+            try {
+                $imagick->readImage($format.':'.$filePath);
+                $imagick->autoOrient();
+                $imagick->stripImage();
+                $imagick->setOption('png:exclude-chunks', 'date,time');
+                $imagick->setImageFormat($format);
+                $content = $imagick->getImageBlob();
+            } catch (\ImagickException) {
+                continue;
+            } finally {
+                $imagick->clear();
+            }
+
+            return ['content' => $content, 'extension' => $extension];
         }
 
-        $filePath = $destination.DIRECTORY_SEPARATOR.$fileName;
-        $imagick = new \Imagick($filePath);
-        $imagick->setImageFormat('jpg');
-        $imagick->stripImage();
-        $imagick->writeImage($filePath);
-
-        return true;
+        throw new InvalidImageException('The file is not a valid JPEG or PNG image.');
     }
 }

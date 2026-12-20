@@ -2,12 +2,14 @@
 
 namespace App\Service\FileSystem;
 
+use App\Exception\InvalidImageException;
+
 interface FileAntiVirusInterface
 {
     /**
-     * @psalm-suppress PossiblyUnusedMethod
+     * @return array{content: string, extension: string}
      *
-     * @TODO this method is not used yet. I will fix it later to find some better solution.
+     * @throws InvalidImageException
      */
-    public function sanitize(string $fileName, string $destination): bool;
+    public function sanitize(string $filePath): array;
 }

@@ -37,10 +37,12 @@ class GravePhotoType extends AbstractType
                         'mimeTypes' => [
                             'image/jpeg',
                             'image/png',
-                            'image/webp',
                         ],
-                        'mimeTypesMessage' => 'Please upload a valid image (JPEG, PNG, WebP).',
+                        'mimeTypesMessage' => $this->translator->trans('Please upload valid image. Supported formats: jpg, jpeg, png', [], 'necropolis'),
                     ]),
+                ],
+                'attr' => [
+                    'accept' => 'image/jpeg,image/png',
                 ],
             ])
             ->add('description', TextType::class, [

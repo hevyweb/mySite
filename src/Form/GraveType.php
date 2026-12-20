@@ -222,16 +222,14 @@ class GraveType extends AbstractType
                     new File([
                         'mimeTypes' => [
                             'image/jpeg',
-                            'image/jpg',
                             'image/png',
-                            'image/gif',
-                            'image/bmp',
                         ],
-                        'mimeTypesMessage' => $this->translator->trans('Please upload valid image. Support formats jpg, jpeg, png, gif, bmp', [], 'necropolis'),
+                        'mimeTypesMessage' => $this->translator->trans('Please upload valid image. Supported formats: jpg, jpeg, png', [], 'necropolis'),
                     ]),
                 ],
                 'attr' => [
                     'class' => 'form-control',
+                    'accept' => 'image/jpeg,image/png',
                 ],
                 'label_attr' => [
                     'class' => 'fw-bold',

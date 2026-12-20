@@ -12,6 +12,10 @@ services:
     
     App\Service\FileSystem\ZipManagerInterface: '@App\Tests\Mock\ZipManagerMock'
     
+    App\Tests\Mock\FileAntiVirusMock: ~
+    
+    App\Service\FileSystem\FileAntiVirusInterface: '@App\Tests\Mock\FileAntiVirusMock'
+    
     App\Tests\Mock\FilesystemMock: ~
     
     Symfony\Component\Filesystem\Filesystem: '@App\Tests\Mock\FilesystemMock'

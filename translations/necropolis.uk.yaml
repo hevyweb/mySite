@@ -9,7 +9,7 @@ Image: Зображення
 Published: Опубліковано
 Graves: Могили
 Date of death cannot be earlier than the date of birth.: Дата смерті не може бути ранішою за дату народження.
-Please upload valid image. Support formats jpg, jpeg, png, gif, bmp: "Будь ласка, завантажте коректне зображення. Підтримувані формати: jpg, jpeg, png, gif, bmp"
+'Please upload valid image. Supported formats: jpg, jpeg, png': 'Будь ласка, завантажте коректне зображення. Підтримувані формати: jpg, jpeg, png'
 Add grave details: Додайте деталі могили
 Update grave details: Оновити деталі могили
 Grave details: Деталі могили
