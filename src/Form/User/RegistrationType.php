@@ -181,7 +181,7 @@ class RegistrationType extends AbstractType
             ->add('submit', SubmitType::class, [
                 'label' => $this->translator->trans('Sign up'),
                 'attr' => [
-                    'class' => 'btn btn-primary submit-btn',
+                    'class' => 'btn btn-primary',
                 ],
             ]);
     }

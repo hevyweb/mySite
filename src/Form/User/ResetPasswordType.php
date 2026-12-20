@@ -30,6 +30,8 @@ class ResetPasswordType extends AbstractType
                 'first_options' => [
                     'label' => $this->translator->trans('New password', [], 'user'),
                     'attr' => [
+                        'class' => 'form-control',
+                        'placeholder' => $this->translator->trans('New password', [], 'user'),
                         'autocomplete' => 'new-password',
                         'maxlength' => 32,
                     ],
@@ -37,6 +39,8 @@ class ResetPasswordType extends AbstractType
                 'second_options' => [
                     'label' => $this->translator->trans('Repeat new password', [], 'user'),
                     'attr' => [
+                        'class' => 'form-control',
+                        'placeholder' => $this->translator->trans('Repeat new password', [], 'user'),
                         'autocomplete' => 'new-password',
                         'maxlength' => 32,
                     ],
@@ -52,7 +56,7 @@ class ResetPasswordType extends AbstractType
             ->add('submit', SubmitType::class, [
                 'label' => $this->translator->trans('Set new password', [], 'user'),
                 'attr' => [
-                    'class' => 'btn btn-primary submit-btn mt-3',
+                    'class' => 'btn btn-primary',
                 ],
             ])
         ;
