@@ -101,7 +101,7 @@ class UserController extends AbstractController
 
     private function getUserFromRequest(Request $request): ?User
     {
-        $userId = (int) $request->get('id');
+        $userId = (int) $request->attributes->get('id');
         if (empty($userId)) {
             return $this->getUser();
         }
@@ -229,9 +229,9 @@ class UserController extends AbstractController
                 throw $this->createAccessDeniedException('Invalid CSRF token.');
             }
 
-            $rolesIds = $request->get('roles');
+            $rolesIds = $request->getPayload()->all('roles');
             $userRoles = $this->createEmptyCollection();
-            if (!is_null($rolesIds) && count($rolesIds)) {
+            if (count($rolesIds)) {
                 $roles = $roleRepository->findBy(['id' => $rolesIds]);
                 foreach ($roles as $role) {
                     $userRoles->add($role);

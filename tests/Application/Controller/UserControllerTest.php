@@ -484,6 +484,51 @@ class UserControllerTest extends AbstractApplicationTestCase
         $this->assertTrue($hasher->isPasswordValid($user, 'new password'));
     }
 
+    public function testPasswordChangeIgnoresUserIdInQuery(): void
+    {
+        $victim = $this->getUser(UserFixtures::ADMIN_USER);
+        $victimPasswordHash = $victim->getPassword();
+
+        $this->logInUser();
+        $this->client->request('GET', $this->router->generate('user-edit-password'));
+        $form = $this->client->getCrawler()->selectButton('Save')->form([
+            'user_passwords[currentPassword]' => 'user',
+            'user_passwords[newPassword][first]' => 'new password',
+            'user_passwords[newPassword][second]' => 'new password',
+        ]);
+
+        $this->client->request('POST', $this->router->generate('user-edit-password', ['id' => $victim->getId()]), $form->getPhpValues());
+
+        $this->entityManager->clear();
+        $hasher = $this->getContainer()->get(UserPasswordHasherInterface::class);
+
+        $this->assertSame($victimPasswordHash, $this->getUser(UserFixtures::ADMIN_USER)->getPassword());
+        $this->assertTrue($hasher->isPasswordValid($this->getUser(UserFixtures::REGULAR_USER), 'new password'));
+    }
+
+    public function testEditUserDataIgnoresUserIdInQuery(): void
+    {
+        $victim = $this->getUser(UserFixtures::ADMIN_USER);
+        $victimEmail = $victim->getEmail();
+
+        $this->logInUser();
+        $url = $this->router->generate('user-edit-general').'?id='.$victim->getId();
+        $this->client->request('GET', $url);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertInputValueNotSame('edit_user[email]', $victimEmail);
+
+        $form = $this->client->getCrawler()->selectButton('Save')->form([
+            'edit_user[firstName]' => 'Hijacked',
+        ]);
+        $this->client->request('POST', $url, $form->getPhpValues());
+
+        $this->entityManager->clear();
+
+        $this->assertNotSame('Hijacked', $this->getUser(UserFixtures::ADMIN_USER)->getFirstName());
+        $this->assertSame('Hijacked', $this->getUser(UserFixtures::REGULAR_USER)->getFirstName());
+    }
+
     /**
      * @param array<string, string|null> $invalidData
      *

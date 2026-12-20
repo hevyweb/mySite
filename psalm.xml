@@ -28,6 +28,11 @@
                 <file name="src/Kernel.php" />
             </errorLevel>
         </PossiblyUnusedMethod>
+        <MissingOverrideAttribute>
+            <errorLevel type="suppress">
+                <file name="src/Entity/User.php" />
+            </errorLevel>
+        </MissingOverrideAttribute>
     </issueHandlers>
     <plugins>
         <pluginClass class="Psalm\SymfonyPsalmPlugin\Plugin">

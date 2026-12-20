@@ -146,11 +146,4 @@ class FilesystemMock extends Filesystem
 
         return '';
     }
-
-    /**
-     * @internal
-     */
-    public static function handleError(int $type, string $msg): void
-    {
-    }
 }
