@@ -2,8 +2,10 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/dmytrodz/mySite/
-    # 1. Sync updated project files while preserving server-only files (.env.local, var/ logs, etc.)
-    - /usr/bin/rsync -av --exclude='.git*' --exclude='.env.local' --exclude='var/cache/' --exclude='var/log/' ./ $DEPLOYPATH
-    
-    # 2. Run post-deployment maintenance (adjust PHP path if cPanel uses EA-PHP)
-    - cd $DEPLOYPATH && /usr/local/bin/php bin/console cache:clear --env=prod
+    - export PHP_BIN=/usr/local/bin/php
+    - export COMPOSER_BIN=/opt/cpanel/composer/bin/composer
+    - /usr/bin/rsync -av --delete --exclude='.git*' --exclude='/.env' --exclude='/.env.local' --exclude='/.env.local.php' --exclude='/var/' --exclude='/vendor/' --exclude='/public/assets/' --exclude='/public/bundles/' --exclude='/public/blog/' --exclude='/public/company/' --exclude='/public/necropolis/' --exclude='/public/task/' --exclude='.well-known/' ./ $DEPLOYPATH
+    - cd $DEPLOYPATH && APP_ENV=prod $PHP_BIN $COMPOSER_BIN install --no-dev --optimize-autoloader --classmap-authoritative --no-interaction --no-progress
+    - cd $DEPLOYPATH && APP_ENV=prod $PHP_BIN bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+    - cd $DEPLOYPATH && APP_ENV=prod $PHP_BIN bin/console app:run-sequential-commands --no-interaction
+    - cd $DEPLOYPATH && APP_ENV=prod $PHP_BIN bin/console cache:clear --env=prod --no-debug
