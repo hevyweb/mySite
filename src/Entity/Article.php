@@ -121,4 +121,18 @@ class Article
 
         return $translation;
     }
+
+    public function getPublishedArticleTranslationWithFallBack(string $locale): ?ArticleTranslation
+    {
+        $translation = $this->getArticleTranslation($locale);
+        if (null !== $translation && !$translation->isDraft()) {
+            return $translation;
+        }
+
+        $translation = $this->articleTranslations->findFirst(
+            fn (int $key, ArticleTranslation $articleTranslation) => !$articleTranslation->isDraft()
+        );
+
+        return $translation;
+    }
 }

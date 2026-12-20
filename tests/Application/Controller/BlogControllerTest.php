@@ -2,6 +2,9 @@
 
 namespace App\Tests\Application\Controller;
 
+use App\Entity\Article;
+use App\Entity\ArticleTranslation;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\BrowserKit\Cookie;
 
 class BlogControllerTest extends AbstractApplicationTestCase
@@ -42,6 +45,34 @@ class BlogControllerTest extends AbstractApplicationTestCase
         $this->assertResponseStatusCodeSame(404);
     }
 
+    public function testBlogViewDraftIsNotFoundForAnonymous(): void
+    {
+        $this->markTranslationAsDraft();
+
+        $this->client->request('GET', $this->router->generate('blog-view', ['slug' => 'test_slug']));
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testBlogViewDraftIsNotFoundForUser(): void
+    {
+        $this->markTranslationAsDraft();
+        $this->logInUser();
+
+        $this->client->request('GET', $this->router->generate('blog-view', ['slug' => 'test_slug']));
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testBlogViewDraftIsVisibleForAdmin(): void
+    {
+        $this->markTranslationAsDraft();
+        $this->logInAdmin();
+
+        $this->client->request('GET', $this->router->generate('blog-view', ['slug' => 'test_slug']));
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('h1', 'Translation title');
+        $this->assertResponseNotHasCookie('hit');
+    }
+
     public function testBlogViewHitIncrement(): void
     {
         $this->client->request('GET', $this->router->generate('blog-view', ['slug' => 'test_slug']));
@@ -62,5 +93,18 @@ class BlogControllerTest extends AbstractApplicationTestCase
         $responseCookie = $this->client->getCookieJar()->get('hit');
         $this->assertStringContainsString('999', $responseCookie->getValue());
         $this->assertStringContainsString('1000', $responseCookie->getValue());
+    }
+
+    private function markTranslationAsDraft(): void
+    {
+        /** @var EntityManagerInterface $entityManager */
+        $entityManager = $this->getContainer()->get(EntityManagerInterface::class);
+        $article = $entityManager->getRepository(Article::class)->findOneBySlug('test_slug');
+        $this->assertInstanceOf(Article::class, $article);
+        foreach ($article->getArticleTranslations() as $translation) {
+            $this->assertInstanceOf(ArticleTranslation::class, $translation);
+            $translation->setDraft(true);
+        }
+        $entityManager->flush();
     }
 }

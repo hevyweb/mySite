@@ -46,17 +46,22 @@ class BlogController extends AbstractController
         $articleRepository = $this->entityManager->getRepository(Article::class);
         $article = $articleRepository->findOneBySlug($request->get('slug'));
 
-        if (empty($article)) {
-            throw new NotFoundHttpException($this->translator->trans('Article not found.', [], 'article'));
+        $translation = null;
+        if (!empty($article)) {
+            $translation = $this->isGranted('ROLE_ADMIN')
+                ? $article->getArticleTranslationWithFallBack($request->getLocale())
+                : $article->getPublishedArticleTranslationWithFallBack($request->getLocale());
         }
 
-        $translation = $article->getArticleTranslationWithFallBack($request->getLocale());
+        if (null === $translation) {
+            throw new NotFoundHttpException($this->translator->trans('Article not found.', [], 'article'));
+        }
 
         return $this->render('blog/view.html.twig', [
             'title' => $translation->getTitle(),
             'article' => $article,
             'translation' => $translation,
-        ], $this->incrementHitAndGetResponse($request, $translation)
+        ], $translation->isDraft() ? null : $this->incrementHitAndGetResponse($request, $translation)
         );
     }
 
