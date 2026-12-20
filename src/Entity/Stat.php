@@ -56,7 +56,7 @@ class Stat
     #[ORM\Column(length: 45, nullable: true)]
     private ?string $ipAddress = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(length: 500, nullable: true)]
     private ?string $userAgent = null;
 
     #[ORM\Column]
