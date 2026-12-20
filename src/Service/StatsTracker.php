@@ -139,12 +139,12 @@ class StatsTracker
             $os = 'Windows 10/11';
         } elseif (preg_match('/windows/i', $ua)) {
             $os = 'Windows';
+        } elseif (preg_match('/iphone|ipad|ipod/i', $ua)) {
+            $os = 'iOS';
         } elseif (preg_match('/mac os x/i', $ua)) {
             $os = 'macOS';
         } elseif (preg_match('/android/i', $ua)) {
             $os = 'Android';
-        } elseif (preg_match('/iphone|ipad|ipod/i', $ua)) {
-            $os = 'iOS';
         } elseif (preg_match('/linux/i', $ua)) {
             $os = 'Linux';
         }
