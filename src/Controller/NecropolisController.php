@@ -229,6 +229,10 @@ final class NecropolisController extends AbstractController
 
     public function photosEdit(Request $request): Response
     {
+        if (!$this->isCsrfTokenValid('edit-photo', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
         $id = $request->get('id');
         $grave = $this->entityManager->getRepository(Grave::class)->find($id);
         if (!$grave) {

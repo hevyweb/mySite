@@ -505,6 +505,22 @@ class UserControllerTest extends AbstractApplicationTestCase
         $this->assertTrue($user->hasRole(Role::ROLE_ADMIN));
     }
 
+    public function testEditUserRolesRequiresCsrfToken(): void
+    {
+        $this->logInAdmin();
+        $user = $this->getUser('user');
+        $adminRole = $this->entityManager->getRepository(Role::class)->findOneBy(['code' => Role::ROLE_ADMIN]);
+        $this->assertNotNull($adminRole);
+
+        $this->client->request('POST', $this->router->generate('user-edit-roles', ['id' => $user->getId()]), [
+            'roles' => [$adminRole->getId()],
+            '_token' => 'invalid',
+        ]);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertFalse($this->getUser('user')->hasRole(Role::ROLE_ADMIN));
+    }
+
     public function testRegisterSuccess(): void
     {
         $this->client->request('GET', $this->router->generate('user-registration'));

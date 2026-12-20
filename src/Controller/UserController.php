@@ -225,6 +225,10 @@ class UserController extends AbstractController
         $existingRoles = $roleRepository->findAll();
 
         if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('user-roles', $request->getPayload()->getString('_token'))) {
+                throw $this->createAccessDeniedException('Invalid CSRF token.');
+            }
+
             $rolesIds = $request->get('roles');
             $userRoles = $this->createEmptyCollection();
             if (!is_null($rolesIds) && count($rolesIds)) {

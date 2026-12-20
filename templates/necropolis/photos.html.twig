@@ -90,6 +90,7 @@
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
                                 <form action="{{ path('necropolis-photos-edit', {id: grave.getId, photoId: photo.getId}) }}" method="POST">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('edit-photo') }}">
                                     <div class="modal-body">
                                         <div class="row">
                                             {# Full Image Display #}

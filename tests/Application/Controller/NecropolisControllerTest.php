@@ -315,6 +315,7 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $this->client->request('POST', '/administrator/grave/'.$grave->getId().'/photos/'.$photo->getId().'/edit', [
             'description' => 'Updated gallery photo description',
             'shootingDate' => '2024-01-10',
+            '_token' => $this->getPhotoEditToken(),
         ]);
 
         $this->assertResponseRedirects();
@@ -326,6 +327,46 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
 
         $this->assertSame('Updated gallery photo description', $updatedPhoto->getDescription());
         $this->assertEquals('2024-01-10', $updatedPhoto->getShootingDate()?->format('Y-m-d'));
+    }
+
+    public function testPhotosEditRequiresCsrfToken(): void
+    {
+        $this->logInAdmin();
+
+        $grave = $this->em->getRepository(Grave::class)->findOneBy([
+            'firstName' => 'Michael',
+            'lastName' => 'Jackson',
+        ]);
+        $this->assertNotNull($grave);
+        $photo = $grave->getPersonPhotos()->first();
+        $this->assertNotFalse($photo);
+        $originalDescription = $photo->getDescription();
+
+        $this->client->request('POST', '/administrator/grave/'.$grave->getId().'/photos/'.$photo->getId().'/edit', [
+            'description' => 'Forged description',
+            '_token' => 'invalid',
+        ]);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->em->clear();
+        $this->assertSame($originalDescription, $this->em->getRepository(PersonPhoto::class)->find($photo->getId())?->getDescription());
+    }
+
+    public function testPhotosEditRejectsGet(): void
+    {
+        $this->logInAdmin();
+
+        $grave = $this->em->getRepository(Grave::class)->findOneBy([
+            'firstName' => 'Michael',
+            'lastName' => 'Jackson',
+        ]);
+        $this->assertNotNull($grave);
+        $photo = $grave->getPersonPhotos()->first();
+        $this->assertNotFalse($photo);
+
+        $this->client->request('GET', '/administrator/grave/'.$grave->getId().'/photos/'.$photo->getId().'/edit?description=Forged');
+
+        $this->assertResponseStatusCodeSame(405);
     }
 
     public function testPhotosDelete(): void
@@ -399,8 +440,9 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
 
         $nonExistentGraveId = '00000000-0000-0000-0000-000000000000';
 
-        $this->client->request('GET', '/administrator/grave/'.$nonExistentGraveId.'/photos/999/edit', [
+        $this->client->request('POST', '/administrator/grave/'.$nonExistentGraveId.'/photos/999/edit', [
             'description' => 'Updated description',
+            '_token' => $this->getPhotoEditToken(),
         ]);
 
         $this->assertResponseRedirects('/administrator/necropolis/graves');
@@ -419,8 +461,9 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         ]);
         $this->assertNotNull($grave);
 
-        $this->client->request('GET', '/administrator/grave/'.$grave->getId().'/photos/999999/edit', [
+        $this->client->request('POST', '/administrator/grave/'.$grave->getId().'/photos/999999/edit', [
             'description' => 'Updated description',
+            '_token' => $this->getPhotoEditToken(),
         ]);
 
         $this->assertResponseRedirects('/administrator/grave/'.$grave->getId().'/photos');
@@ -450,8 +493,9 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
             $this->em->flush();
         }
 
-        $this->client->request('GET', '/administrator/grave/'.$graveA->getId().'/photos/'.$photoB->getId().'/edit', [
+        $this->client->request('POST', '/administrator/grave/'.$graveA->getId().'/photos/'.$photoB->getId().'/edit', [
             'description' => 'Trying to hijack photo edit',
+            '_token' => $this->getPhotoEditToken(),
         ]);
 
         $this->assertResponseRedirects('/administrator/grave/'.$graveA->getId().'/photos');
@@ -687,5 +731,16 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $this->client->request('GET', '/administrator/grave/'.$nonExistentId.'/qrcode');
 
         $this->assertResponseStatusCodeSame(404);
+    }
+
+    private function getPhotoEditToken(): string
+    {
+        $grave = $this->em->getRepository(Grave::class)->findOneBy([
+            'firstName' => 'Michael',
+            'lastName' => 'Jackson',
+        ]);
+        $this->assertNotNull($grave);
+
+        return $this->getCsrfToken('/administrator/grave/'.$grave->getId().'/photos', '/edit');
     }
 }

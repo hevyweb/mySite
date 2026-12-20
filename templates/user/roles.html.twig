@@ -5,6 +5,7 @@
 
 {% block profile_form %}
     <form method="post" action="">
+        <input type="hidden" name="_token" value="{{ csrf_token('user-roles') }}">
         {% include '/user/__username.html.twig' %}
         <fieldset class="user-field">
             <legend>{% trans %}Roles{% endtrans %}</legend>

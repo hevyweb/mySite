@@ -48,6 +48,7 @@ necropolis-photos-delete:
 necropolis-photos-edit:
   controller: App\Controller\NecropolisController::photosEdit
   path: administrator/grave/{id}/photos/{photoId}/edit
+  methods: [POST]
   requirements:
     id: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
     photoId: \d+
