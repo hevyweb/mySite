@@ -135,21 +135,6 @@ $border-color-dark: $line;
     }
 }
 
-.user-form-body {
-    width: 340px;
-    max-width: 100%;
-    margin: 2rem auto;
-    padding: 0 1.25rem 25px;
-    text-align: center;
-    border-radius: 12px;
-    overflow: hidden;
-
-    h1 {
-        margin: 1.25rem 0;
-        font-size: 1.25rem;
-    }
-}
-
 .login_form {
     width: 380px;
     max-width: calc(100% - 24px);
@@ -209,6 +194,9 @@ $border-color-dark: $line;
 
     .form-control {
         @include dark-input;
+    }
+
+    .input-group .form-control {
         border-left: 0;
         border-radius: 0 8px 8px 0;
 

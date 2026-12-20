@@ -1,23 +1,6 @@
 @import "_colors";
 @import "_forms";
 
-.user-form-body {
-  label {
-    display: block;
-    margin: 5px 0;
-    font-weight: bold;
-  }
-
-  input {
-    display: block;
-    margin: 5px 0;
-  }
-
-  .submit-btn {
-    margin: 10px 0;
-  }
-}
-
 .user-tabs {
   gap: 4px;
 
@@ -167,6 +150,23 @@
 
 .user-roles-empty {
   color: $text-soft;
+}
+
+.register-form {
+  width: 600px;
+
+  form {
+    text-align: left;
+  }
+
+  .btn-primary {
+    margin-top: 0.75rem;
+  }
+}
+
+.sign-up-closed {
+  margin: 0;
+  color: $text-body;
 }
 
 @media (max-width: 575.98px) {

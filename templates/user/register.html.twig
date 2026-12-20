@@ -1,18 +1,35 @@
 {% extends 'base.html.twig' %}
 {% trans_default_domain 'user' %}
+
 {% block stylesheets %}
     {{ parent() }}
     {{ encore_entry_link_tags('css/user') }}
 {% endblock %}
 
 {% block content %}
-<div class="user container" id="users">
-    <div class="section-header">
-        <h1>{{ title }}</h1>
-    </div>
-    <div class="tabs"><ul class="nav nav-tabs"></ul></div>
-    <div class="user-form-body">
-        {{ form(form) }}
-    </div>  
+<div class="login_form register-form">
+    <div class="login-icon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></div>
+    <h1>{{ title }}</h1>
+    {{ form_start(form) }}
+        {{ form_row(form.username, {row_attr: {'class': 'user-field'}}) }}
+        {{ form_row(form.email, {row_attr: {'class': 'user-field'}}) }}
+        <div class="user-field-group">
+            {{ form_row(form.password.first, {row_attr: {'class': 'user-field'}}) }}
+            {{ form_row(form.password.second, {row_attr: {'class': 'user-field'}}) }}
+        </div>
+        <div class="user-field-group">
+            {{ form_row(form.firstName, {row_attr: {'class': 'user-field'}}) }}
+            {{ form_row(form.lastName, {row_attr: {'class': 'user-field'}}) }}
+        </div>
+        <div class="user-field-group">
+            {{ form_row(form.birthday, {row_attr: {'class': 'user-field'}}) }}
+            {{ form_row(form.sex, {row_attr: {'class': 'user-field'}}) }}
+        </div>
+        {{ form_row(form.submit) }}
+    {{ form_end(form) }}
+    <a class="recover-password" href="{{ path('user-login') }}">
+        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+        {% trans %}Already have an account?{% endtrans %} {% trans %}Sign in{% endtrans %}
+    </a>
 </div>
 {% endblock %}

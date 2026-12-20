@@ -43,6 +43,7 @@ class RegistrationType extends AbstractType
                     'maxlength' => 32,
                     'minlength' => 3,
                     'class' => 'form-control',
+                    'autocomplete' => 'username',
                 ],
                 'constraints' => [
                     new NotBlank(),
@@ -61,6 +62,7 @@ class RegistrationType extends AbstractType
                 'attr' => [
                     'maxlength' => 64,
                     'class' => 'form-control',
+                    'autocomplete' => 'email',
                 ],
                 'constraints' => [
                     new NotBlank(),
@@ -79,6 +81,7 @@ class RegistrationType extends AbstractType
                         'maxlength' => 32,
                         'minlength' => 8,
                         'class' => 'form-control',
+                        'autocomplete' => 'new-password',
                     ],
                     'constraints' => [
                         new Length([
@@ -93,6 +96,7 @@ class RegistrationType extends AbstractType
                         'maxlength' => 32,
                         'minlength' => 8,
                         'class' => 'form-control',
+                        'autocomplete' => 'new-password',
                     ],
                     'constraints' => [
                         new Length([
@@ -114,6 +118,7 @@ class RegistrationType extends AbstractType
                     'minlength' => 2,
                     'maxlength' => 32,
                     'class' => 'form-control',
+                    'autocomplete' => 'given-name',
                 ],
                 'constraints' => [
                     new NotBlank(),
@@ -130,6 +135,7 @@ class RegistrationType extends AbstractType
                     'minlength' => 2,
                     'maxlength' => 32,
                     'class' => 'form-control',
+                    'autocomplete' => 'family-name',
                 ],
                 'constraints' => [
                     new NotBlank(),
@@ -167,7 +173,7 @@ class RegistrationType extends AbstractType
                     $this->translator->trans('Female', [], 'user') => Gender::FEMALE,
                 ],
                 'attr' => [
-                    'class' => 'form-control',
+                    'class' => 'form-select',
                 ],
                 'required' => false,
                 'label' => $this->translator->trans('Sex', [], 'user'),

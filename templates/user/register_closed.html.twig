@@ -1,10 +1,11 @@
 {% extends 'base.html.twig' %}
 
 {% block content %}
-<div class="user">
+<div class="login_form">
+    <div class="login-icon" aria-hidden="true"><i class="fa-solid fa-user-lock"></i></div>
     <h1>{% trans %}Sign up{% endtrans %}</h1>
-    <div id="sign-up-close">
+    <p id="sign-up-close" class="sign-up-closed">
         {% trans %}The sign up is closed. Sorry for temporary inconvenience.{% endtrans %}
-    </div>
+    </p>
 </div>
 {% endblock %}
