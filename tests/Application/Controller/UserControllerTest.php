@@ -2,6 +2,7 @@
 
 namespace App\Tests\Application\Controller;
 
+use App\Controller\UserController;
 use App\DataFixtures\Tests\UserFixtures;
 use App\Entity\Role;
 use App\Exception\UserNotFoundException;
@@ -687,6 +688,25 @@ class UserControllerTest extends AbstractApplicationTestCase
         $this->assertNull($user->getRecoveredAt());
     }
 
+    public function testResetPasswordExpiredToken(): void
+    {
+        $token = str_repeat('aA-zA123', 8);
+
+        $user = $this->getUser('user');
+        $user->setRecovery($token);
+        $user->setRecoveredAt(new \DateTime('-'.(UserController::RECOVERY_TOKEN_TTL + 60).' seconds'));
+        $this->entityManager->flush();
+        $oldPassword = $user->getPassword();
+
+        $this->client->request('GET', $this->router->generate('user-reset-password', ['token' => $token]));
+        $this->assertResponseRedirects($this->router->generate('home'));
+
+        $user = $this->getUser('user');
+        $this->assertSame($oldPassword, $user->getPassword());
+        $this->assertNull($user->getRecovery());
+        $this->assertEmailCount(0);
+    }
+
     public function testConfirmEmailChangeSuccess(): void
     {
         $this->logInUser();
@@ -744,12 +764,40 @@ class UserControllerTest extends AbstractApplicationTestCase
             'recover_password[email]' => 'user@fake.com',
         ]);
         $this->assertResponseRedirects($this->router->generate('home'));
+        $user = $this->getUser('user');
+        $recovery = $user->getRecovery();
+        $recoveredAt = $user->getRecoveredAt()?->getTimestamp();
+
         $this->client->request('GET', $this->router->generate('user-recover-password'));
         $this->client->submitForm('Recover password', [
             'recover_password[email]' => 'user@fake.com',
         ]);
         $this->client->followRedirect();
         $this->assertSelectorTextContains('.toast-body', 'We have sent an email with a password reset request to the email address provided.');
+
+        $user = $this->getUser('user');
+        $this->assertSame($recovery, $user->getRecovery());
+        $this->assertSame($recoveredAt, $user->getRecoveredAt()?->getTimestamp());
+    }
+
+    public function testRecoverPasswordAfterCoolDown(): void
+    {
+        $user = $this->getUser('user');
+        $user->setRecovery(str_repeat('aA-zA123', 8));
+        $user->setRecoveredAt(new \DateTime('-'.(UserController::RECOVERY_COOL_DOWN + 60).' seconds'));
+        $this->entityManager->flush();
+
+        $this->client->request('GET', $this->router->generate('user-recover-password'));
+        $this->client->submitForm('Recover password', [
+            'recover_password[email]' => 'user@fake.com',
+        ]);
+        $this->assertResponseRedirects($this->router->generate('home'));
+
+        $user = $this->getUser('user');
+        $this->assertNotSame(str_repeat('aA-zA123', 8), $user->getRecovery());
+        /** @var \DateTimeInterface $recoveredAt */
+        $recoveredAt = $user->getRecoveredAt();
+        $this->assertGreaterThan(time() - 60, $recoveredAt->getTimestamp());
     }
 
     public function testRecoveryTokenNotFound(): void

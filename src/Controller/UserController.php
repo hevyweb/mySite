@@ -43,6 +43,8 @@ class UserController extends AbstractController
 
     public const RECOVERY_COOL_DOWN = 86400; // 24 hours
 
+    public const RECOVERY_TOKEN_TTL = 86400;
+
     public const ANTI_BRUT_FORCE_COOL_DOWN = 2000000; // microseconds
 
     public function __construct(
@@ -363,7 +365,7 @@ class UserController extends AbstractController
                 }
 
                 if (null !== $user->getRecoveredAt()
-                    && $user->getRecoveredAt()->diff(new \DateTime())->s <= self::RECOVERY_COOL_DOWN) {
+                    && time() - $user->getRecoveredAt()->getTimestamp() < self::RECOVERY_COOL_DOWN) {
                     throw new BrutForceException('User "'.$user->getUsername().'" is trying to recover the password too often.');
                 }
                 $user->setRecoveredAt(new \DateTime());
@@ -404,7 +406,7 @@ class UserController extends AbstractController
         UserPasswordHasherInterface $passwordHasher,
     ): Response {
         $user = $this->entityManager->getRepository(User::class)->findOneBy(['recovery' => $token]);
-        if ($user) {
+        if ($user && $this->isRecoveryTokenValid($user)) {
             $newPassword = $this->strings->generateRandomString();
             $user
                 ->setPassword($passwordHasher->hashPassword($user, $newPassword))
@@ -417,6 +419,10 @@ class UserController extends AbstractController
 
             $event = new ResetPasswordEvent($user, $newPassword);
             $this->dispatcher->dispatch($event);
+        } elseif ($user) {
+            $user->setRecovery(null);
+            $this->entityManager->flush();
+            $this->logger->warning('User "'.$user->getUsername().'" is trying to use expired recovery token.');
         } else {
             usleep(mt_rand(0, self::ANTI_BRUT_FORCE_COOL_DOWN));
             $this->logger->warning('Someone is trying to use recovery token that does not exist "'.substr($token, 0, 64).'".');
@@ -428,6 +434,13 @@ class UserController extends AbstractController
         ));
 
         return $this->redirectToRoute('home');
+    }
+
+    private function isRecoveryTokenValid(User $user): bool
+    {
+        $recoveredAt = $user->getRecoveredAt();
+
+        return null !== $recoveredAt && time() - $recoveredAt->getTimestamp() < self::RECOVERY_TOKEN_TTL;
     }
 
     public function confirmNewEmail(string $token): Response

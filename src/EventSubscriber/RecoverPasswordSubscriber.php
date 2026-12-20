@@ -42,7 +42,6 @@ readonly class RecoverPasswordSubscriber implements EventSubscriberInterface
             ->htmlTemplate('email/recover-password.html.twig')
             ->context([
                 'user' => $user,
-                'timezone' => date_default_timezone_get(),
             ]);
 
         $this->mailer->send($email);

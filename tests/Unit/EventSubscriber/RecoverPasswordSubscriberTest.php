@@ -82,7 +82,7 @@ class RecoverPasswordSubscriberTest extends TestCase
         $this->templatedEmail->expects($this->once())
             ->method('context')
             ->with($this->callback(function (array $context) use ($user) {
-                return $context['user'] === $user && isset($context['timezone']);
+                return $context['user'] === $user;
             }))
             ->willReturnSelf();
 
