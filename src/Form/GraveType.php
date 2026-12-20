@@ -46,10 +46,10 @@ class GraveType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'min' => 2,
-                        'max' => 255,
-                    ]),
+                    new Length(
+                        min: 2,
+                        max: 255,
+                    ),
                 ],
                 'label_attr' => [
                     'class' => 'fw-bold',
@@ -63,10 +63,10 @@ class GraveType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'min' => 2,
-                        'max' => 255,
-                    ]),
+                    new Length(
+                        min: 2,
+                        max: 255,
+                    ),
                 ],
                 'label_attr' => [
                     'class' => 'fw-bold',
@@ -80,9 +80,9 @@ class GraveType extends AbstractType
                     'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new Length([
-                        'max' => 255,
-                    ]),
+                    new Length(
+                        max: 255,
+                    ),
                 ],
                 'label_attr' => [
                     'class' => 'fw-bold',
@@ -219,13 +219,13 @@ class GraveType extends AbstractType
                 'mapped' => false,
                 'required' => null === $grave,
                 'constraints' => [
-                    new File([
-                        'mimeTypes' => [
+                    new File(
+                        mimeTypes: [
                             'image/jpeg',
                             'image/png',
                         ],
-                        'mimeTypesMessage' => $this->translator->trans('Please upload valid image. Supported formats: jpg, jpeg, png', [], 'necropolis'),
-                    ]),
+                        mimeTypesMessage: $this->translator->trans('Please upload valid image. Supported formats: jpg, jpeg, png', [], 'necropolis'),
+                    ),
                 ],
                 'attr' => [
                     'class' => 'form-control',
