@@ -554,6 +554,15 @@ class UserControllerTest extends AbstractApplicationTestCase
         $hasher = $this->getContainer()->get(UserPasswordHasherInterface::class);
 
         $this->assertTrue($hasher->isPasswordValid($user, 'password'));
+
+        $token = (string) $user->getEmailConfirm();
+        $this->assertMatchesRegularExpression('/^[a-z0-9\-]{64}$/', $token);
+
+        $this->client->request('GET', $this->router->generate('user-confirm-email', ['token' => $token]));
+        $this->assertResponseRedirects($this->router->generate('home'));
+        $user = $this->getUser('new-user');
+        $this->assertTrue($user->getActive());
+        $this->assertNull($user->getEmailConfirm());
     }
 
     /**

@@ -302,7 +302,7 @@ class UserController extends AbstractController
             $password = $passwordHasher->hashPassword($user, $form->get('password')->getData());
             $user->setPassword($password)
                 ->addRole($userRole)
-                ->setEmailConfirm(md5(uniqid()).md5(uniqid()))
+                ->setEmailConfirm($this->strings->generateRandomSlug(64))
                 ->setCreatedAt(new \DateTimeImmutable());
             $this->entityManager->persist($user);
             $this->entityManager->flush();

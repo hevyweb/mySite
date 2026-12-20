@@ -23,7 +23,7 @@ class StringService
         $charactersLength = strlen($charset) - 1;
         $randomString = '';
         for ($i = 0; $i < $length; ++$i) {
-            $randomString .= $charset[mt_rand(0, $charactersLength)];
+            $randomString .= $charset[random_int(0, $charactersLength)];
         }
 
         return $randomString;

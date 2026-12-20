@@ -52,6 +52,17 @@ class StringServiceTest extends TestCase
         }
     }
 
+    public function testGeneratedValuesDoNotDependOnMtRandSeed(): void
+    {
+        mt_srand(42);
+        $first = $this->stringService->generateRandomSlug(64);
+        mt_srand(42);
+        $second = $this->stringService->generateRandomSlug(64);
+        mt_srand();
+
+        $this->assertNotSame($first, $second);
+    }
+
     public static function lengthDataProvider(): \Generator
     {
         yield 'length 0' => [0];
