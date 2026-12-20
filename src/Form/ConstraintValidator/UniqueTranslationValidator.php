@@ -26,9 +26,9 @@ class UniqueTranslationValidator extends ConstraintValidator
 
         try {
             $existingArticleTranslation = $this->entityManager->getRepository(ArticleTranslation::class)
-                ->getTranslationBySlug($value, $article->get('slug')->getData() ?? '');
+                ->getTranslationBySlug($article->get('slug')->getData() ?? '', (string) $value);
 
-            if ($newArticleTranslation->getId != $existingArticleTranslation->getId()) {
+            if ($newArticleTranslation->getId() !== $existingArticleTranslation->getId()) {
                 $this->context
                     ->buildViolation(UniqueTranslation::$message)
                     ->atPath('translation.locale')

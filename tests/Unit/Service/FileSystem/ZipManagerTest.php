@@ -118,6 +118,95 @@ final class ZipManagerTest extends TestCase
         $this->zipManager->unzip($corruptZip, $this->tempDir.'/out');
     }
 
+    public function testZipThrowsRuntimeExceptionWhenArchiveCannotBeCreated(): void
+    {
+        $sourceFile = $this->tempDir.'/hello.txt';
+        file_put_contents($sourceFile, 'Hello');
+        $destination = $this->tempDir.'/existing-directory';
+        $this->filesystem->mkdir($destination);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage(sprintf('Could not create zip archive at "%s".', $destination));
+
+        $this->zipManager->zip($sourceFile, $destination);
+    }
+
+    public function testZipThrowsRuntimeExceptionWhenArchiveCannotBeSaved(): void
+    {
+        $sourceFile = $this->tempDir.'/hello.txt';
+        file_put_contents($sourceFile, 'Hello');
+        $destination = $this->tempDir.'/missing/directory/archive.zip';
+
+        [$exception, $warnings] = $this->callCollectingWarnings(fn () => $this->zipManager->zip($sourceFile, $destination));
+
+        $this->assertInstanceOf(\RuntimeException::class, $exception);
+        $this->assertSame(sprintf('Could not save zip archive at "%s".', $destination), $exception->getMessage());
+        $this->assertNotEmpty($warnings);
+        $this->assertFileDoesNotExist($destination);
+    }
+
+    public function testUnzipThrowsRuntimeExceptionWhenExtractionFails(): void
+    {
+        $zipPath = $this->tempDir.'/nested.zip';
+        $zip = new \ZipArchive();
+        $zip->open($zipPath, \ZipArchive::CREATE);
+        $zip->addFromString('assets/app.js', 'console.log(1);');
+        $zip->close();
+
+        $destination = $this->tempDir.'/public';
+        $this->filesystem->mkdir($destination);
+        file_put_contents($destination.'/assets', 'a file where a directory is expected');
+
+        [$exception, $warnings] = $this->callCollectingWarnings(fn () => $this->zipManager->unzip($zipPath, $destination));
+
+        $this->assertInstanceOf(\RuntimeException::class, $exception);
+        $this->assertSame(sprintf('Failed to extract zip archive to "%s".', $destination), $exception->getMessage());
+        $this->assertNotEmpty($warnings);
+        $this->assertStringEqualsFile($destination.'/assets', 'a file where a directory is expected');
+    }
+
+    public function testUnzipOverwritesExistingFilesAndKeepsOtherFiles(): void
+    {
+        $zipPath = $this->tempDir.'/assets.zip';
+        $zip = new \ZipArchive();
+        $zip->open($zipPath, \ZipArchive::CREATE);
+        $zip->addFromString('assets/app.js', 'new build');
+        $zip->close();
+
+        $destination = $this->tempDir.'/public';
+        $this->filesystem->mkdir($destination.'/assets');
+        file_put_contents($destination.'/assets/app.js', 'old build');
+        file_put_contents($destination.'/index.php', '<?php');
+
+        $this->zipManager->unzip($zipPath, $destination);
+
+        $this->assertStringEqualsFile($destination.'/assets/app.js', 'new build');
+        $this->assertStringEqualsFile($destination.'/index.php', '<?php');
+    }
+
+    /**
+     * @return array{0: ?\Throwable, 1: list<string>}
+     */
+    private function callCollectingWarnings(callable $callback): array
+    {
+        $warnings = [];
+        set_error_handler(function (int $errno, string $message) use (&$warnings): bool {
+            $warnings[] = $message;
+
+            return true;
+        });
+
+        try {
+            $callback();
+        } catch (\Throwable $exception) {
+            return [$exception, $warnings];
+        } finally {
+            restore_error_handler();
+        }
+
+        return [null, $warnings];
+    }
+
     private function makeDirectoryTreeWritable(string $path): void
     {
         if (!is_dir($path)) {
