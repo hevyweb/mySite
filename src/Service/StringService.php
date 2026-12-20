@@ -4,13 +4,6 @@ namespace App\Service;
 
 class StringService
 {
-    public function generateRandomString(int $length = 12): string
-    {
-        $charset = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*-_+=?';
-
-        return $this->stringGenerate($length, $charset);
-    }
-
     public function generateRandomSlug(int $length = 12): string
     {
         $charset = '0123456789abcdefghijklmnopqrstuvwxyz-';

@@ -15,26 +15,6 @@ class StringServiceTest extends TestCase
         $this->stringService = new StringService();
     }
 
-    public function testGenerateRandomStringDefaultLength(): void
-    {
-        $result = $this->stringService->generateRandomString();
-        $this->assertSame(12, strlen($result));
-    }
-
-    #[DataProvider('lengthDataProvider')]
-    public function testGenerateRandomStringCustomLength(int $length): void
-    {
-        $result = $this->stringService->generateRandomString($length);
-        $this->assertSame($length, strlen($result));
-
-        if ($length > 0) {
-            $charset = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*-_+=?';
-            for ($i = 0; $i < $length; ++$i) {
-                $this->assertStringContainsString($result[$i], $charset);
-            }
-        }
-    }
-
     public function testGenerateRandomSlugDefaultLength(): void
     {
         $result = $this->stringService->generateRandomSlug();

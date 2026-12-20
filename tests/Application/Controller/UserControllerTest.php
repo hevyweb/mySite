@@ -311,6 +311,29 @@ class UserControllerTest extends AbstractApplicationTestCase
         $this->assertSelectorTextContains('.alert-danger', 'Invalid credentials.');
     }
 
+    public function testLoginThrottledAfterTooManyFailedAttempts(): void
+    {
+        for ($i = 0; $i < 5; ++$i) {
+            $this->client->request('GET', $this->router->generate('user-login'));
+            $this->client->submitForm('user-login', [
+                '_username' => 'user',
+                '_password' => 'wrong password',
+            ]);
+            $this->client->followRedirect();
+            $this->assertSelectorTextContains('.alert-danger', 'Invalid credentials.');
+        }
+
+        $this->client->request('GET', $this->router->generate('user-login'));
+        $this->client->submitForm('user-login', [
+            '_username' => 'user',
+            '_password' => 'user',
+        ]);
+        $this->assertResponseRedirects($this->router->generate('user-login'));
+        $this->client->followRedirect();
+        $this->assertSelectorTextContains('.alert-danger', 'Too many failed login attempts');
+        $this->assertSelectorNotExists('#mainNav a[href$="'.$this->router->generate('user-edit-general').'"]');
+    }
+
     public function testEditUserData(): void
     {
         $this->logInUser();

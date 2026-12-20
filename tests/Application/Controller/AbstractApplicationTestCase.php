@@ -22,6 +22,7 @@ abstract class AbstractApplicationTestCase extends WebTestCase
     {
         $this->client = static::createClient();
         $this->router = $this->getContainer()->get(RouterInterface::class);
+        $this->getContainer()->get('cache.rate_limiter')->clear();
     }
 
     protected function logInUser(?string $userName = UserFixtures::REGULAR_USER): User

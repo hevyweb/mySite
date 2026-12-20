@@ -18,6 +18,9 @@ security:
                 login_path: user-login
                 check_path: user-login
                 enable_csrf: true
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
             logout:
                 path: user-logout
             access_denied_handler: App\Security\AccessDeniedHandler
