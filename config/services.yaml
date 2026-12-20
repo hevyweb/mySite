@@ -1,4 +1,6 @@
 parameters:
+    env(TRUSTED_PROXIES): '127.0.0.1'
+    env(TRUSTED_HOSTS): ''
     registration_enabled: '%env(bool:REGISTRATION_ENABLED)%'
     locale: '%env(DEFAULT_LOCALE)%'
     app_locales:

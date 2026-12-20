@@ -17,5 +17,6 @@ framework:
     php_errors:
         log: true
 
-    trusted_proxies: [ '127.0.0.1', 'REMOTE_ADDR_OF_PROXY' ]
+    trusted_proxies: '%env(TRUSTED_PROXIES)%'
     trusted_headers: [ 'x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-host' ]
+    trusted_hosts: '%env(TRUSTED_HOSTS)%'
