@@ -285,6 +285,21 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $this->assertNotEmpty($responseData);
     }
 
+    public function testPhotosListNotFoundForUnpublishedGrave(): void
+    {
+        $grave = $this->em->getRepository(Grave::class)->findOneBy([
+            'firstName' => 'Michael',
+            'lastName' => 'Jackson',
+        ]);
+        $this->assertNotNull($grave);
+        $grave->setIsPublished(false);
+        $this->em->flush();
+
+        $this->client->request('GET', '/grave/'.$grave->getId().'/photos');
+
+        $this->assertResponseStatusCodeSame(404);
+    }
+
     public function testPhotosEdit(): void
     {
         $this->logInAdmin();
@@ -490,6 +505,31 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         ]);
         $this->assertNotNull($condolence);
         $this->assertEquals('Your music will live on forever.', $condolence->getDescription());
+    }
+
+    public function testCondolencesNewNotFoundForUnpublishedGrave(): void
+    {
+        $grave = $this->em->getRepository(Grave::class)->findOneBy([
+            'firstName' => 'Michael',
+            'lastName' => 'Jackson',
+        ]);
+        $this->assertNotNull($grave);
+
+        $crawler = $this->client->request('GET', '/grave/'.$grave->getId());
+        $this->assertResponseIsSuccessful();
+        $form = $crawler->selectButton('Надіслати')->form();
+        $form['condolence[name]'] = 'Unpublished Visitor';
+        $form['condolence[description]'] = 'Should not be stored.';
+
+        $grave = $this->em->getRepository(Grave::class)->find((string) $grave->getId());
+        $this->assertNotNull($grave);
+        $grave->setIsPublished(false);
+        $this->em->flush();
+
+        $this->client->submit($form);
+
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertNull($this->em->getRepository(Condolence::class)->findOneBy(['name' => 'Unpublished Visitor']));
     }
 
     public function testCondolencesNewValidationError(): void

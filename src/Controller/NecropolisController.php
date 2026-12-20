@@ -186,6 +186,8 @@ final class NecropolisController extends AbstractController
 
     public function photosList(Grave $grave): Response
     {
+        $this->assertGraveIsPublished($grave);
+
         return $this->json($grave->getPersonPhotos(),
             200,
             [],
@@ -297,6 +299,8 @@ final class NecropolisController extends AbstractController
 
     public function condolencesNew(Request $request, Grave $grave): JsonResponse
     {
+        $this->assertGraveIsPublished($grave);
+
         $form = $this->createForm(CondolenceType::class);
         $form->handleRequest($request);
 
@@ -344,6 +348,13 @@ final class NecropolisController extends AbstractController
         $this->entityManager->flush();
 
         return $this->redirectToRoute('necropolis-condolences', ['id' => $condolence->getGrave()->getId()]);
+    }
+
+    private function assertGraveIsPublished(Grave $grave): void
+    {
+        if (!$grave->isPublished()) {
+            throw $this->createNotFoundException();
+        }
     }
 
     public function qrcode(Grave $grave): Response
