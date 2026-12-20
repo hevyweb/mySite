@@ -34,6 +34,7 @@ class RecoverPasswordType extends AbstractType
                     'placeholder' => $this->translator->trans('Email', [], 'user'),
                     'class' => 'form-control',
                     'maxlength' => 64,
+                    'autocomplete' => 'email',
                 ],
                 'constraints' => [
                     new NotBlank(),
@@ -46,7 +47,7 @@ class RecoverPasswordType extends AbstractType
             ->add('submit', SubmitType::class, [
                 'label' => $this->translator->trans('Recover password', [], 'user'),
                 'attr' => [
-                    'class' => 'btn btn-primary submit-btn mt-3',
+                    'class' => 'btn btn-primary',
                 ],
             ]);
     }

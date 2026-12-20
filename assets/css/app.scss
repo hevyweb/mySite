@@ -167,6 +167,17 @@ $border-color-dark: $line;
         text-align: left;
     }
 
+    .login-hint {
+        margin: -0.75rem 0 1.5rem;
+        font-size: 13px;
+        color: $text-soft;
+    }
+
+    .form_validation_errors:has(li) {
+        margin-bottom: 0.75rem;
+        text-align: left;
+    }
+
     .input-group {
         border-radius: 8px;
         transition: box-shadow 0.2s ease;
