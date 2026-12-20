@@ -90,6 +90,42 @@ class PageControllerTest extends AbstractApplicationTestCase
         $this->assertNull($page);
     }
 
+    /**
+     * @return \Generator<string, array{0: array<string, string>}>
+     */
+    public static function invalidCsrfTokenDataProvider(): \Generator
+    {
+        yield 'invalid token' => [['_token' => 'invalid']];
+        yield 'empty token' => [['_token' => '']];
+        yield 'missing token' => [[]];
+    }
+
+    /**
+     * @param array<string, string> $tokenData
+     *
+     * @dataProvider invalidCsrfTokenDataProvider
+     */
+    public function testPageDeleteFailsWithInvalidCsrfToken(array $tokenData): void
+    {
+        $this->logInAdmin();
+
+        /** @var EntityManagerInterface $em */
+        $em = $this->getContainer()->get(EntityManagerInterface::class);
+
+        /** @var Page $page */
+        $page = $em->getRepository(Page::class)->findOneBy(['title' => 'Initial Title']);
+        $pageId = $page->getId();
+
+        $this->client->request('POST', $this->router->generate('page-delete'), ['id' => [$pageId => 'on']] + $tokenData);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        $this->assertSelectorTextContains('#access_denied h1', 'Access Denied.');
+
+        $em = $this->getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $this->assertNotNull($em->getRepository(Page::class)->find($pageId));
+    }
+
     public function testPageListAccessDeniedForRegularUser(): void
     {
         $this->logInUser();
