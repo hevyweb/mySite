@@ -5,9 +5,12 @@ namespace App\Tests\Application\Controller;
 use App\Controller\UserController;
 use App\DataFixtures\Tests\UserFixtures;
 use App\Entity\Role;
+use App\Entity\User;
 use App\Exception\UserNotFoundException;
 use App\Type\Gender;
 use Doctrine\ORM\EntityManagerInterface;
+use ReCaptcha\ReCaptcha;
+use ReCaptcha\Response as ReCaptchaResponse;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -542,6 +545,42 @@ class UserControllerTest extends AbstractApplicationTestCase
 
         $this->assertResponseStatusCodeSame(403);
         $this->assertFalse($this->getUser('user')->hasRole(Role::ROLE_ADMIN));
+    }
+
+    public function testRegisterFormHasCaptcha(): void
+    {
+        $this->client->request('GET', $this->router->generate('user-registration'));
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('.register-form .g-recaptcha[data-sitekey][data-control="registration_recaptcha"]');
+        $this->assertSelectorExists('textarea[name="registration[recaptcha]"]');
+    }
+
+    public function testRegisterFailsWhenCaptchaIsRejected(): void
+    {
+        $this->client->request('GET', $this->router->generate('user-registration'));
+        $this->client->disableReboot();
+        static::getContainer()->set(ReCaptcha::class, new class('secret') extends ReCaptcha {
+            #[\Override]
+            public function verify($response, $remoteIp = null): ReCaptchaResponse
+            {
+                return new ReCaptchaResponse(false);
+            }
+        });
+
+        $this->client->submitForm('Sign up', [
+            'registration[username]' => 'bot-user',
+            'registration[email]' => 'bot-user@fake.com',
+            'registration[password][first]' => 'password',
+            'registration[password][second]' => 'password',
+            'registration[firstName]' => 'Bot',
+            'registration[lastName]' => 'User',
+            'registration[recaptcha]' => 'forged-token',
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('.form_validation_error', 'Captcha validation error.');
+        $this->assertNull($this->entityManager->getRepository(User::class)->findOneBy(['username' => 'bot-user']));
     }
 
     public function testRegisterSuccess(): void

@@ -3,6 +3,8 @@
 namespace App\Form\User;
 
 use App\Entity\User;
+use App\Form\Constraint\ReCaptcha;
+use App\Form\ReCaptchaType;
 use App\Type\Gender;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\BirthdayType;
@@ -177,6 +179,18 @@ class RegistrationType extends AbstractType
                 ],
                 'required' => false,
                 'label' => $this->translator->trans('Sex', [], 'user'),
+            ])
+            ->add('recaptcha', ReCaptchaType::class, [
+                'mapped' => false,
+                'required' => true,
+                'label' => $this->translator->trans('Captcha'),
+                'label_attr' => [
+                    'class' => 'sr-only',
+                ],
+                'invalid_message' => $this->translator->trans('Captcha validation error.'),
+                'constraints' => [
+                    new ReCaptcha(),
+                ],
             ])
             ->add('submit', SubmitType::class, [
                 'label' => $this->translator->trans('Sign up'),

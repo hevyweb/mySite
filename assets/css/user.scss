@@ -162,6 +162,13 @@
   .btn-primary {
     margin-top: 0.75rem;
   }
+
+  .g-recaptcha {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: 4px;
+  }
 }
 
 .sign-up-closed {

@@ -6,6 +6,12 @@
     {{ encore_entry_link_tags('css/user') }}
 {% endblock %}
 
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://www.google.com/recaptcha/api.js?onload=reCaptchaRender&render=explicit&hl={{ app.request.getLocale()|locale }}"></script>
+    {{ encore_entry_script_tags('js/recaptcha') }}
+{% endblock %}
+
 {% block content %}
 <div class="login_form register-form">
     <div class="login-icon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></div>
@@ -25,6 +31,7 @@
             {{ form_row(form.birthday, {row_attr: {'class': 'user-field'}}) }}
             {{ form_row(form.sex, {row_attr: {'class': 'user-field'}}) }}
         </div>
+        {{ form_row(form.recaptcha) }}
         {{ form_row(form.submit) }}
     {{ form_end(form) }}
     <a class="recover-password" href="{{ path('user-login') }}">
