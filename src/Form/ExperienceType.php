@@ -44,10 +44,10 @@ class ExperienceType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'min' => 2,
-                        'max' => 255,
-                    ]),
+                    new Length(
+                        min: 2,
+                        max: 255,
+                    ),
                 ],
             ])
             ->add('locale', ChoiceType::class, [
@@ -94,9 +94,9 @@ class ExperienceType extends AbstractType
                     'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new Length([
-                        'max' => 64,
-                    ]),
+                    new Length(
+                        max: 64,
+                    ),
                 ],
             ])
             ->add('location', TextType::class, [
@@ -107,9 +107,9 @@ class ExperienceType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'max' => 64,
-                    ]),
+                    new Length(
+                        max: 64,
+                    ),
                 ],
             ])
             ->add('image', FileType::class, [
@@ -117,13 +117,13 @@ class ExperienceType extends AbstractType
                 'mapped' => false,
                 'required' => !$experience->getImage(),
                 'constraints' => [
-                    new File([
-                        'mimeTypes' => [
+                    new File(
+                        mimeTypes: [
                             'image/jpeg',
                             'image/png',
                         ],
-                        'mimeTypesMessage' => $this->translator->trans('Please upload valid image. Supported formats: jpg, jpeg, png'),
-                    ]),
+                        mimeTypesMessage: $this->translator->trans('Please upload valid image. Supported formats: jpg, jpeg, png'),
+                    ),
                 ],
                 'attr' => [
                     'class' => 'form-control',

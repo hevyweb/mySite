@@ -49,14 +49,14 @@ class RegistrationType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'max' => 32,
-                        'min' => 3,
-                    ]),
-                    new Regex([
-                        'pattern' => '/^[\w\d\-_]+$/',
-                        'message' => $this->translator->trans('Username should contain only letters, numbers, minus sign or underscore.', [], 'user'),
-                    ]),
+                    new Length(
+                        max: 32,
+                        min: 3,
+                    ),
+                    new Regex(
+                        pattern: '/^[\w\d\-_]+$/',
+                        message: $this->translator->trans('Username should contain only letters, numbers, minus sign or underscore.', [], 'user'),
+                    ),
                 ],
             ])
             ->add('email', EmailType::class, [
@@ -69,9 +69,9 @@ class RegistrationType extends AbstractType
                 'constraints' => [
                     new NotBlank(),
                     new Email(),
-                    new Length([
-                        'max' => 64,
-                    ]),
+                    new Length(
+                        max: 64,
+                    ),
                 ],
             ])
             ->add('password', RepeatedType::class, [
@@ -86,10 +86,10 @@ class RegistrationType extends AbstractType
                         'autocomplete' => 'new-password',
                     ],
                     'constraints' => [
-                        new Length([
-                            'max' => 32,
-                            'min' => 8,
-                        ]),
+                        new Length(
+                            max: 32,
+                            min: 8,
+                        ),
                     ],
                 ],
                 'second_options' => [
@@ -101,10 +101,10 @@ class RegistrationType extends AbstractType
                         'autocomplete' => 'new-password',
                     ],
                     'constraints' => [
-                        new Length([
-                            'max' => 32,
-                            'min' => 8,
-                        ]),
+                        new Length(
+                            max: 32,
+                            min: 8,
+                        ),
                     ],
                 ],
                 'constraints' => [
@@ -124,10 +124,10 @@ class RegistrationType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'min' => 2,
-                        'max' => 32,
-                    ]),
+                    new Length(
+                        min: 2,
+                        max: 32,
+                    ),
                 ],
             ])
             ->add('lastName', TextType::class, [
@@ -141,10 +141,10 @@ class RegistrationType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'min' => 2,
-                        'max' => 32,
-                    ]),
+                    new Length(
+                        min: 2,
+                        max: 32,
+                    ),
                 ],
             ])
             ->add('birthday', BirthdayType::class, [
@@ -159,14 +159,14 @@ class RegistrationType extends AbstractType
                 'format' => $this->defaultDateFormat,
                 'label' => $this->translator->trans('Birthday', [], 'user'),
                 'constraints' => [
-                    new GreaterThanOrEqual([
-                        'value' => '-100 years',
-                        'message' => $this->translator->trans('You cannot be older than 100 years.', [], 'user'),
-                    ]),
-                    new LessThanOrEqual([
-                        'value' => '-7 years',
-                        'message' => $this->translator->trans('You must be at least 7 years old.', [], 'user'),
-                    ]),
+                    new GreaterThanOrEqual(
+                        value: '-100 years',
+                        message: $this->translator->trans('You cannot be older than 100 years.', [], 'user'),
+                    ),
+                    new LessThanOrEqual(
+                        value: '-7 years',
+                        message: $this->translator->trans('You must be at least 7 years old.', [], 'user'),
+                    ),
                 ],
             ])
             ->add('sex', ChoiceType::class, [

@@ -40,9 +40,9 @@ class EditUserType extends AbstractType
                 'constraints' => [
                     new NotBlank(),
                     new Email(),
-                    new Length([
-                        'max' => 64,
-                    ]),
+                    new Length(
+                        max: 64,
+                    ),
                 ],
             ])
             ->add('firstName', TextType::class, [
@@ -54,10 +54,10 @@ class EditUserType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'min' => 2,
-                        'max' => 32,
-                    ]),
+                    new Length(
+                        min: 2,
+                        max: 32,
+                    ),
                 ],
             ])
             ->add('lastName', TextType::class, [
@@ -69,10 +69,10 @@ class EditUserType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'min' => 2,
-                        'max' => 32,
-                    ]),
+                    new Length(
+                        min: 2,
+                        max: 32,
+                    ),
                 ],
             ])
             ->add('birthday', BirthdayType::class, [
@@ -87,14 +87,14 @@ class EditUserType extends AbstractType
                 'format' => $_SERVER['DEFAULT_DATE_FORMAT'],
                 'label' => $this->translator->trans('Birthday', [], 'user'),
                 'constraints' => [
-                    new GreaterThanOrEqual([
-                        'value' => '-100 years',
-                        'message' => $this->translator->trans('You cannot be older than 100 years.', [], 'user'),
-                    ]),
-                    new LessThanOrEqual([
-                        'value' => '-7 years',
-                        'message' => $this->translator->trans('You must be at least 7 years old.', [], 'user'),
-                    ]),
+                    new GreaterThanOrEqual(
+                        value: '-100 years',
+                        message: $this->translator->trans('You cannot be older than 100 years.', [], 'user'),
+                    ),
+                    new LessThanOrEqual(
+                        value: '-7 years',
+                        message: $this->translator->trans('You must be at least 7 years old.', [], 'user'),
+                    ),
                 ],
             ])
             ->add('sex', ChoiceType::class, [

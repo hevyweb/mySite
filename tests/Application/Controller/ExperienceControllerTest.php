@@ -62,12 +62,12 @@ class ExperienceControllerTest extends AbstractApplicationTestCase
 
         yield 'invalid from date' => [
             ['experience[fromDate]' => '99.32.2029'],
-            'Please enter a valid date.',
+            'This value is not a valid date.',
         ];
 
         yield 'invalid to date' => [
             ['experience[toDate]' => 'invalid-date'],
-            'Please enter a valid date.',
+            'This value is not a valid date.',
         ];
 
         yield 'company too long' => [

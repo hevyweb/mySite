@@ -39,9 +39,9 @@ class PageType extends AbstractType
                     'id' => 'name',
                 ],
                 'constraints' => [
-                    new Length([
-                        'max' => 255,
-                    ]),
+                    new Length(
+                        max: 255,
+                    ),
                     new NotBlank(),
                 ],
             ])

@@ -35,9 +35,9 @@ class UserPasswordsType extends AbstractType
                 'constraints' => [
                     new Sequentially([
                         new NotBlank(),
-                        new Length([
-                            'max' => 32,
-                        ]),
+                        new Length(
+                            max: 32,
+                        ),
                         new CurrentPassword(),
                     ]),
                 ],
@@ -59,9 +59,9 @@ class UserPasswordsType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'max' => 32,
-                    ]),
+                    new Length(
+                        max: 32,
+                    ),
                 ],
                 'required' => true,
             ]);

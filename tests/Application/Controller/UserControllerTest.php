@@ -86,7 +86,7 @@ class UserControllerTest extends AbstractApplicationTestCase
 
         yield 'invalid birth date' => [
             ['edit_user[birthday]' => '27.13.1659'],
-            'Please enter a valid birthdate.',
+            'This value is not a valid birthdate.',
         ];
 
         yield 'Birthday out of the date range' => [
@@ -248,7 +248,7 @@ class UserControllerTest extends AbstractApplicationTestCase
 
         yield 'Invalid birthday' => [
             ['registration[birthday]' => '99.32.2029'],
-            'Please enter a valid birthdate.',
+            'This value is not a valid birthdate.',
         ];
 
         yield 'Birthday out of the date range' => [

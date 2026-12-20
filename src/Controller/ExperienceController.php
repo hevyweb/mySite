@@ -83,9 +83,8 @@ class ExperienceController extends AbstractController
             $this->entityManager->flush();
 
             return $this->redirectToRoute('experience-list');
-        } else {
-            $this->entityManager->detach($experience);
         }
+        $this->entityManager->detach($experience);
 
         return $this->render('experience/create.html.twig', [
             'title' => $this->translator->trans('Update working place', [], 'experience'),

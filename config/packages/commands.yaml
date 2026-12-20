@@ -1,6 +1,0 @@
-parameters:
-
-services:
-  App\Command\DownloadImageCommand:
-    arguments:
-      - '@doctrine.orm.entity_manager'

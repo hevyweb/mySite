@@ -39,9 +39,9 @@ class RecoverPasswordType extends AbstractType
                 'constraints' => [
                     new NotBlank(),
                     new Email(),
-                    new Length([
-                        'max' => 64,
-                    ]),
+                    new Length(
+                        max: 64,
+                    ),
                 ],
             ])
             ->add('submit', SubmitType::class, [

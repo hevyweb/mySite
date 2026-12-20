@@ -43,9 +43,9 @@ class ArticleTranslationType extends AbstractType
                     'class' => 'form-control slug-source',
                 ],
                 'constraints' => [
-                    new Length([
-                        'max' => 255,
-                    ]),
+                    new Length(
+                        max: 255,
+                    ),
                 ],
             ])
             ->add('body', TextareaType::class, [
@@ -87,13 +87,13 @@ class ArticleTranslationType extends AbstractType
 
         $constraints = [
             new Image(),
-            new File([
-                'mimeTypes' => [
+            new File(
+                mimeTypes: [
                     'image/jpeg',
                     'image/png',
                 ],
-                'mimeTypesMessage' => $this->translator->trans('Please upload valid image. Supported formats: jpg, jpeg, png'),
-            ]),
+                mimeTypesMessage: $this->translator->trans('Please upload valid image. Supported formats: jpg, jpeg, png'),
+            ),
         ];
         if ($required) {
             $constraints[] = new NotBlank();

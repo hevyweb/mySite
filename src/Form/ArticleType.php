@@ -42,9 +42,9 @@ class ArticleType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'max' => 255,
-                    ]),
+                    new Length(
+                        max: 255,
+                    ),
                 ],
             ])
         ;

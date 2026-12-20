@@ -11,7 +11,7 @@ abstract class AbstractController extends AbstractSymfonyController
     {
         $user = $this->getUser();
 
-        if (!($user instanceof User)) {
+        if (!$user instanceof User) {
             throw new \LogicException('The user must be an instance of User.');
         }
 

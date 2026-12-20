@@ -43,9 +43,9 @@ class ContactMeType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'max' => 64,
-                    ]),
+                    new Length(
+                        max: 64,
+                    ),
                 ],
                 'help' => $this->translator->trans('Please enter your name', [], 'contactme'),
                 'help_attr' => [
@@ -65,9 +65,9 @@ class ContactMeType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new Length([
-                        'max' => 128,
-                    ]),
+                    new Length(
+                        max: 128,
+                    ),
                 ],
                 'help' => $this->translator->trans('Please enter valid email', [], 'contactme'),
                 'help_attr' => [
@@ -86,9 +86,9 @@ class ContactMeType extends AbstractType
                     'aria-describedby' => 'invalidSubjectFeedback',
                 ],
                 'constraints' => [
-                    new Length([
-                        'max' => 255,
-                    ]),
+                    new Length(
+                        max: 255,
+                    ),
                 ],
                 'help' => $this->translator->trans('Please enter a subject', [], 'contactme'),
                 'help_attr' => [
