@@ -112,6 +112,10 @@ class UserController extends AbstractController
             throw new UserNotFoundException('User with id "'.$userId.'" not found.');
         }
 
+        if ($user !== $this->getUser()) {
+            $this->denyAccessUnlessGranted(Role::ROLE_ADMIN);
+        }
+
         return $user;
     }
 
@@ -219,6 +223,8 @@ class UserController extends AbstractController
 
     public function editUserRoles(Request $request): Response
     {
+        $this->denyAccessUnlessGranted(Role::ROLE_ADMIN);
+
         $user = $this->getUserFromRequest($request);
 
         $roleRepository = $this->entityManager->getRepository(Role::class);

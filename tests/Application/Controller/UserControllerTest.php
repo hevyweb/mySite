@@ -592,6 +592,83 @@ class UserControllerTest extends AbstractApplicationTestCase
         $this->assertFalse($this->getUser('user')->hasRole(Role::ROLE_ADMIN));
     }
 
+    public static function nonNumericUserIdDataProvider(): \Generator
+    {
+        yield 'id with suffix' => ['%dx'];
+        yield 'id with dash suffix' => ['%d-1'];
+        yield 'non-numeric id' => ['abc'];
+    }
+
+    /**
+     * @dataProvider nonNumericUserIdDataProvider
+     */
+    public function testRegularUserCannotOpenRolesPageWithNonNumericId(string $idPattern): void
+    {
+        $user = $this->logInUser();
+        $url = '/user/roles/'.sprintf($idPattern, $user->getId());
+
+        $this->client->request('GET', $url);
+        $this->assertContains($this->client->getResponse()->getStatusCode(), [403, 404]);
+        $this->assertSelectorNotExists('input[name="roles[]"]');
+
+        $adminRole = $this->entityManager->getRepository(Role::class)->findOneBy(['code' => Role::ROLE_ADMIN]);
+        $this->assertNotNull($adminRole);
+        $this->client->request('POST', $url, ['roles' => [$adminRole->getId()], '_token' => 'invalid']);
+        $this->assertContains($this->client->getResponse()->getStatusCode(), [403, 404]);
+
+        $this->entityManager->clear();
+        $this->assertFalse($this->getUser(UserFixtures::REGULAR_USER)->hasRole(Role::ROLE_ADMIN));
+    }
+
+    public function testRegularUserCannotOpenRolesPage(): void
+    {
+        $user = $this->logInUser();
+
+        $this->client->request('GET', $this->router->generate('user-edit-roles', ['id' => $user->getId()]));
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->client->request('GET', $this->router->generate('user-edit-roles'));
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    /**
+     * @dataProvider nonNumericUserIdDataProvider
+     */
+    public function testRegularUserCannotOpenOtherUserProfile(string $idPattern): void
+    {
+        $admin = $this->getUser(UserFixtures::ADMIN_USER);
+        $adminEmail = $admin->getEmail();
+        $url = '/user/general/'.sprintf($idPattern, $admin->getId());
+
+        $this->logInUser();
+        $this->client->request('GET', $url);
+
+        $this->assertContains($this->client->getResponse()->getStatusCode(), [403, 404]);
+        $this->assertStringNotContainsString($adminEmail, (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testRegularUserCannotOpenOtherUserProfileById(): void
+    {
+        $adminId = $this->getUser(UserFixtures::ADMIN_USER)->getId();
+
+        $this->logInUser();
+        $this->client->request('GET', $this->router->generate('user-edit-general', ['id' => $adminId]));
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testAdminCanOpenOtherUserProfile(): void
+    {
+        $user = $this->getUser(UserFixtures::REGULAR_USER);
+        $userEmail = $user->getEmail();
+
+        $this->logInAdmin();
+        $this->client->request('GET', $this->router->generate('user-edit-general', ['id' => $user->getId()]));
+
+        $this->assertResponseIsSuccessful();
+        $this->assertInputValueSame('edit_user[email]', $userEmail);
+    }
+
     public function testRegisterFormHasCaptcha(): void
     {
         $this->client->request('GET', $this->router->generate('user-registration'));

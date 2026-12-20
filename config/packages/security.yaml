@@ -34,5 +34,5 @@ security:
         - { path: ^/logout, roles: ROLE_USER }
     # admin area
         - { path: ^/administrator, roles: ROLE_ADMIN }
-        - { path: ^/user/(general|roles)/\d+$, roles: ROLE_ADMIN }
-        - { path: ^/user/roles$, roles: ROLE_ADMIN }
+        - { path: ^/user/general/., roles: ROLE_ADMIN }
+        - { path: ^/user/roles, roles: ROLE_ADMIN }
