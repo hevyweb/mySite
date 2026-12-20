@@ -1,3 +1,6 @@
+@import "_colors";
+@import "_forms";
+
 .user-form-body {
   label {
     display: block;
@@ -12,5 +15,170 @@
 
   .submit-btn {
     margin: 10px 0;
+  }
+}
+
+.user-tabs {
+  gap: 4px;
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 100%;
+    background-color: $surface;
+    border-color: $line $line transparent;
+
+    i {
+      font-size: 0.9em;
+    }
+  }
+
+  .nav-link.active {
+    background-color: $surface-card;
+    border-color: $line $line $surface-card;
+  }
+
+  .user-logout {
+    color: $text-soft;
+
+    &:hover {
+      color: $status-error;
+    }
+  }
+}
+
+.user-panel {
+  padding: 2rem;
+  background-color: $surface-card;
+  border: 1px solid $line;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+
+  form {
+    max-width: 560px;
+  }
+
+  .alert {
+    margin-bottom: 1.5rem;
+  }
+
+  .btn-primary {
+    @include amber-button;
+    margin-top: 0.5rem;
+  }
+}
+
+.user-field {
+  margin-bottom: 1.25rem;
+
+  > label,
+  legend {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 13px;
+    font-weight: 600;
+    color: $text-body;
+
+    i {
+      margin-left: 4px;
+      font-size: 11px;
+      color: $text-soft;
+    }
+  }
+
+  .form-control,
+  .form-select {
+    @include dark-input;
+  }
+
+  .form-select {
+    padding-right: 2.5rem;
+  }
+
+  .form-control:disabled {
+    color: $text-soft;
+    background-color: rgba($surface-input, 0.5);
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+
+  .form_validation_errors:has(li) {
+    margin-bottom: 0.4rem;
+  }
+
+  .help-text {
+    margin-top: 0.4rem;
+    font-size: 12px;
+    color: $text-soft;
+  }
+}
+
+.user-field-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+
+.user-roles-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.user-role {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: $text-body;
+  background-color: $surface-input;
+  border: 1px solid rgba($white, 0.12);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    border-color: rgba($amber, 0.45);
+  }
+
+  &:has(.form-check-input:checked) {
+    color: $white;
+    background-color: rgba($amber, 0.08);
+    border-color: rgba($amber, 0.65);
+  }
+
+  .form-check-input {
+    margin: 0;
+    flex-shrink: 0;
+    background-color: $surface-deep;
+    border-color: rgba($white, 0.25);
+
+    &:checked {
+      background-color: $amber;
+      border-color: $amber;
+    }
+
+    &:focus {
+      border-color: rgba($amber, 0.65);
+      box-shadow: 0 0 0 0.2rem rgba($amber, 0.25);
+    }
+  }
+}
+
+.user-roles-empty {
+  color: $text-soft;
+}
+
+@media (max-width: 575.98px) {
+  .user-panel {
+    padding: 1.25rem;
+  }
+
+  .user-field-group {
+    grid-template-columns: 1fr;
+  }
+
+  .user-tabs .tab-text {
+    display: none;
   }
 }

@@ -5,17 +5,17 @@
     {% set vars = {} %}
 {% endif %}
 <div class="tabs">
-    <ul class="nav nav-tabs">
+    <ul class="nav nav-tabs user-tabs">
     {% for key, value in tabs %}
         <li class="nav-item">
-            <a href="{{ url('user-edit-' ~ key, vars) }}" class="nav-link {{ key == current_tab ? 'active' : '' }}" aria-current="page">
+            <a href="{{ url('user-edit-' ~ key, vars) }}" class="nav-link {{ key == current_tab ? 'active' : '' }}"{{ key == current_tab ? ' aria-current="page"' : '' }}>
                 <i class="{{ value.iconClass }}"></i>
                 <span class="tab-text">{{ value.text|trans }}</span>
             </a>
         </li>
     {% endfor %}
-        <li class="nav-item">
-            <a href="{{ url('user-logout') }}" class="nav-link" title="{% trans from 'messages' %}Logout{% endtrans %}">
+        <li class="nav-item ms-auto">
+            <a href="{{ url('user-logout') }}" class="nav-link user-logout" title="{% trans from 'messages' %}Logout{% endtrans %}">
                 <i class="fa-solid fa-right-from-bracket"></i>
             </a>
         </li>

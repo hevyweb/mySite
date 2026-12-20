@@ -1,46 +1,25 @@
-{% extends 'base.html.twig' %}
+{% extends '/user/__profile_layout.html.twig' %}
 {% trans_default_domain 'user' %}
 
-{% block stylesheets %}
-    {{ parent() }}
-    {{ encore_entry_link_tags('css/user') }}
-{% endblock %}
+{% set current_tab = 'roles' %}
 
-{% block content %}
-{% if is_granted('ROLE_ADMIN') %}
-    {% set breadcrumbs = [
-        {title: 'Admin panel' | trans([], 'dashboard'), path: 'admin-dashboard'},
-        {title: 'Users' | trans, path: 'user-list' },
-        {title: title}
-    ] %}
-    {% include 'common/breadcrumbs.html.twig' %}
-{% endif %}
-<div class="user">
-    <div class="section-header">
-        <h1>{{ title }}</h1>
-    </div>
-    {% include '/user/__tabs.html.twig' with {current_tab: 'roles', 'id': user.id} %}
-    <div class="user-form-body user-roles">
-        <form method="post" action="">
-            {% include '/user/__username.html.twig' %}
-            <fieldset>
-                <legend class="fs-6 fw-bold my-1">{% trans %}Roles{% endtrans %}</legend>
-                <div class="user-roles-list p-2">
-                    {% for role in roles %}
-                        <div class="form-check">
-                            <input type="checkbox" id="user-roles-{{ role.id }}" name="roles[]" class="form-check-input"
-                            {{ user.hasRole(role.code) ? 'checked="checked"' : '' }} value="{{ role.id }}">
-                            <label class="form-check-label" for="user-roles-{{ role.id }}">
-                                {{ role.label }}
-                            </label>
-                        </div>
-                    {% else %}
-                        <div>{% trans %}No roles added to the system{% endtrans %}</div>
-                    {% endfor %}
-                </div>
-            </fieldset>
-            <button type="submit" class="btn btn-primary mt-4">{% trans %}Set roles{% endtrans %}</button>
-        </form>
-    </div>
-</div>
+{% block profile_form %}
+    <form method="post" action="">
+        {% include '/user/__username.html.twig' %}
+        <fieldset class="user-field">
+            <legend>{% trans %}Roles{% endtrans %}</legend>
+            <div class="user-roles-list">
+                {% for role in roles %}
+                    <label class="user-role" for="user-roles-{{ role.id }}">
+                        <input type="checkbox" id="user-roles-{{ role.id }}" name="roles[]" class="form-check-input"
+                        {{ user.hasRole(role.code) ? 'checked="checked"' : '' }} value="{{ role.id }}">
+                        <span>{{ role.label }}</span>
+                    </label>
+                {% else %}
+                    <div class="user-roles-empty">{% trans %}No roles added to the system{% endtrans %}</div>
+                {% endfor %}
+            </div>
+        </fieldset>
+        <button type="submit" class="btn btn-primary">{% trans %}Set roles{% endtrans %}</button>
+    </form>
 {% endblock %}
