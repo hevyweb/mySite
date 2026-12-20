@@ -98,16 +98,16 @@ class StatsTrackerTest extends TestCase
             ->method('isOpen')
             ->willReturn(true);
 
-        $existingStat = $this->createMock(Stat::class);
-        $existingStat->expects($this->once())->method('getHits')->willReturn(1);
-        $existingStat->expects($this->once())->method('setHits')->with(2);
+        $existingStat = new Stat();
 
         $this->statsRepository->expects($this->once())
             ->method('findTodayVisit')
             ->willReturn($existingStat);
 
+        $this->statsRepository->expects($this->once())->method('incrementHits')->with($existingStat);
+        $this->statsRepository->expects($this->never())->method('insert');
         $this->entityManager->expects($this->never())->method('persist');
-        $this->entityManager->expects($this->once())->method('flush');
+        $this->entityManager->expects($this->never())->method('flush');
 
         $this->statsTracker->track($request);
     }
@@ -133,8 +133,9 @@ class StatsTrackerTest extends TestCase
             ->method('findTodayVisit')
             ->willReturn(null);
 
-        $this->entityManager->expects($this->once())
-            ->method('persist')
+        $this->statsRepository->expects($this->never())->method('incrementHits');
+        $this->statsRepository->expects($this->once())
+            ->method('insert')
             ->with($this->callback(function (Stat $stat) use ($expectedOs, $expectedBrowser, $expectedDeviceType) {
                 return '/about' === $stat->getPath()
                     && $stat->getOs() === $expectedOs
@@ -143,7 +144,8 @@ class StatsTrackerTest extends TestCase
                     && 1 === $stat->getHits();
             }));
 
-        $this->entityManager->expects($this->once())->method('flush');
+        $this->entityManager->expects($this->never())->method('persist');
+        $this->entityManager->expects($this->never())->method('flush');
 
         $this->statsTracker->track($request);
     }

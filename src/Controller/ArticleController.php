@@ -266,7 +266,6 @@ class ArticleController extends AbstractController
             $form = $this->buildForm($translation->getArticle(), $translation, true);
             $form->handleRequest($request);
             if (!$form->isSubmitted() || !$form->isValid()) {
-                $this->entityManager->clear();
                 $errors = [];
                 foreach ($form->getErrors(true) as $error) {
                     $errors[] = $error->getMessage();

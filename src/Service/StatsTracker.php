@@ -42,13 +42,10 @@ class StatsTracker
             $stat = $this->statsRepository->findTodayVisit($path, $visitorHash);
 
             if ($stat) {
-                $stat->setHits($stat->getHits() + 1);
+                $this->statsRepository->incrementHits($stat);
             } else {
-                $stat = $this->createNewStat($request, $path, $userAgent, $visitorHash);
-                $this->entityManager->persist($stat);
+                $this->statsRepository->insert($this->createNewStat($request, $path, $userAgent, $visitorHash));
             }
-
-            $this->entityManager->flush();
         } catch (\Throwable $e) {
             $this->logger->error('Error tracking stats', ['exception' => $e]);
         }

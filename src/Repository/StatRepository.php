@@ -22,6 +22,40 @@ class StatRepository extends ServiceEntityRepository
     /**
      * @psalm-suppress PossiblyUnusedParam
      */
+    public function incrementHits(Stat $stat): void
+    {
+        $this->createQueryBuilder('s')
+            ->update()
+            ->set('s.hits', 's.hits + 1')
+            ->where('s.id = :id')
+            ->setParameter('id', $stat->getId())
+            ->getQuery()
+            ->execute();
+    }
+
+    /**
+     * @psalm-suppress PossiblyUnusedParam
+     */
+    public function insert(Stat $stat): void
+    {
+        $metadata = $this->getClassMetadata();
+        $data = [];
+        $types = [];
+        foreach ($metadata->getFieldNames() as $field) {
+            if ($metadata->isIdentifier($field)) {
+                continue;
+            }
+            $column = $metadata->getColumnName($field);
+            $data[$column] = $metadata->getFieldValue($stat, $field);
+            $types[$column] = $metadata->getTypeOfField($field);
+        }
+
+        $this->getEntityManager()->getConnection()->insert($metadata->getTableName(), $data, $types);
+    }
+
+    /**
+     * @psalm-suppress PossiblyUnusedParam
+     */
     public function findTodayVisit(string $path, string $visitorHash): ?Stat
     {
         $startOfDay = new \DateTimeImmutable('today 00:00:00');

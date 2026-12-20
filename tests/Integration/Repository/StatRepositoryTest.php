@@ -72,6 +72,45 @@ class StatRepositoryTest extends KernelTestCase
         $this->assertNull($result);
     }
 
+    public function testInsertStoresStat(): void
+    {
+        $path = '/insert-path-'.uniqid();
+
+        $stat = new Stat();
+        $stat->setPath($path)
+            ->setVisitorHash('visitor-hash-insert')
+            ->setBrowser('Firefox')
+            ->setCreatedAt(new \DateTimeImmutable('today 10:00:00'));
+
+        $this->statRepository->insert($stat);
+
+        $result = $this->statRepository->findTodayVisit($path, 'visitor-hash-insert');
+
+        $this->assertNotNull($result);
+        $this->assertSame('Firefox', $result->getBrowser());
+        $this->assertSame(1, $result->getHits());
+        $this->assertFalse($this->entityManager->contains($stat));
+    }
+
+    public function testIncrementHitsUpdatesStoredValue(): void
+    {
+        $path = '/increment-path-'.uniqid();
+
+        $stat = new Stat();
+        $stat->setPath($path)
+            ->setVisitorHash('visitor-hash-increment')
+            ->setHits(3);
+        $this->entityManager->persist($stat);
+        $this->entityManager->flush();
+
+        $this->statRepository->incrementHits($stat);
+
+        $hits = $this->entityManager->getConnection()
+            ->fetchOne('SELECT hits FROM stats WHERE id = ?', [$stat->getId()]);
+
+        $this->assertSame(4, (int) $hits);
+    }
+
     public function testFindGraveStatisticsReturnsOnlyGravePathStats(): void
     {
         $gravePath = '/grave/item-'.uniqid();
