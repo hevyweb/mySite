@@ -24,6 +24,7 @@ class DashboardControllerTest extends AbstractApplicationTestCase
     public function testDashboardRedirectsForAnonymous(): void
     {
         $this->client->request('GET', $this->router->generate('admin-dashboard'));
-        $this->assertResponseRedirects($this->router->generate('user-login'));
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSelectorTextContains('h1', 'Page not found.');
     }
 }

@@ -23,6 +23,7 @@ security:
                 interval: '1 minute'
             logout:
                 path: user-logout
+            entry_point: App\Security\NotFoundEntryPoint
             access_denied_handler: App\Security\AccessDeniedHandler
             user_checker: App\Security\UserChecker
 

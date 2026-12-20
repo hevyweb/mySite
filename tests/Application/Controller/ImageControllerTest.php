@@ -85,6 +85,7 @@ class ImageControllerTest extends AbstractApplicationTestCase
     public function testImageUploadRedirectsForAnonymous(): void
     {
         $this->client->request('POST', $this->router->generate('images-upload'));
-        $this->assertResponseRedirects($this->router->generate('user-login'));
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSelectorTextContains('h1', 'Page not found.');
     }
 }

@@ -25,6 +25,7 @@ class RoleControllerTest extends AbstractApplicationTestCase
     public function testRoleListRedirectsForAnonymous(): void
     {
         $this->client->request('GET', $this->router->generate('role-list'));
-        $this->assertResponseRedirects($this->router->generate('user-login'));
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSelectorTextContains('h1', 'Page not found.');
     }
 }

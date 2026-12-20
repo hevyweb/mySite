@@ -22,6 +22,7 @@ class TagControllerTest extends AbstractApplicationTestCase
     public function testTagAccessDenied(): void
     {
         $this->client->request('GET', $this->router->generate('tag-list', ['name' => 'pl']));
-        $this->assertResponseRedirects($this->router->generate('user-login'));
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSelectorTextContains('h1', 'Page not found.');
     }
 }

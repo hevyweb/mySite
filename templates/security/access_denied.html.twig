@@ -1,11 +1,24 @@
 {% extends 'base.html.twig' %}
 {% trans_default_domain 'security' %}
-
+{% set title = title|default('Access Denied.'|trans) %}
 {% block content %}
-<div id="access_denied">
-    <h2>{{ title }}</h2>
-    <div>
-        {% trans %}The page you are trying to reach doesn't exist, or you don't have enough rights to get to it.{% endtrans %}
+    <div id="access_denied">
+        <div class="page-title exp-page-title">
+            <h1 class="align-middle">{{ title }}</h1>
+            <div class="exp-title-divider" aria-hidden="true">
+                <span class="exp-hex-mark"></span>
+            </div>
+        </div>
+        <div class="alert alert-danger" role="alert">
+            {% trans %}The page you are trying to reach doesn't exist, or you don't have enough rights to get to it.{% endtrans %}
+        </div>
+        <div class="text-center">
+            <img src="/images/403.jpeg" class="img-fluid" alt="403" />
+        </div>
+        <div class="d-flex">
+            <a href="{{ path('home') }}" class="btn btn-success mt-3 ms-auto">
+                {% trans %}Go to the home page{% endtrans %}
+            </a>
+        </div>
     </div>
-</div>
 {% endblock %}

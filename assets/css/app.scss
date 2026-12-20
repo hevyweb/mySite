@@ -13,6 +13,7 @@ $border-color-dark: $line;
 @import "_footer";
 @import "_pagination";
 @import "_language_switch";
+@import "_page_title";
 
 .sr-only {
     @extend .visually-hidden;

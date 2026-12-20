@@ -408,7 +408,8 @@ class ExperienceControllerTest extends AbstractApplicationTestCase
 
         $this->client->request('GET', $this->router->generate('experience-create'));
 
-        $this->assertResponseRedirects($this->router->generate('user-login'));
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSelectorTextContains('h1', 'Page not found.');
     }
 
     public function testUpdateExperienceWithoutLogin(): void
@@ -420,7 +421,8 @@ class ExperienceControllerTest extends AbstractApplicationTestCase
             $this->router->generate('experience-update', ['id' => 999])
         );
 
-        $this->assertResponseRedirects($this->router->generate('user-login'));
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSelectorTextContains('h1', 'Page not found.');
     }
 
     public function testDeleteExperienceWithoutLogin(): void
@@ -435,7 +437,8 @@ class ExperienceControllerTest extends AbstractApplicationTestCase
             ['id' => [99999 => 'on']]
         );
 
-        $this->assertResponseRedirects($router->generate('user-login'));
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSelectorTextContains('h1', 'Page not found.');
     }
 
     public function testExperienceFormFieldsExist(): void

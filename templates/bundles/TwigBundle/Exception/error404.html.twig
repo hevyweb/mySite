@@ -3,7 +3,12 @@
 {% set title = 'Page not found.'|trans %}
 {% block content %}
     <div id="not_found">
-        <h2>{{ title }}</h2>
+        <div class="page-title exp-page-title">
+            <h1 class="align-middle">{{ title }}</h1>
+            <div class="exp-title-divider" aria-hidden="true">
+                <span class="exp-hex-mark"></span>
+            </div>
+        </div>
         <div class="alert alert-danger" role="alert">
             {% trans %}The page you are looking for doesn't exist or has been moved.{% endtrans %}
         </div>

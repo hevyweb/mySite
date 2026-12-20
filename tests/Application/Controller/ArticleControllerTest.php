@@ -70,7 +70,8 @@ class ArticleControllerTest extends AbstractApplicationTestCase
     public function testArticleListRedirectsForAnonymous(): void
     {
         $this->client->request('GET', $this->router->generate('article-list'));
-        $this->assertResponseRedirects($this->router->generate('user-login'));
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSelectorTextContains('h1', 'Page not found.');
     }
 
     public function testArticleCreateFormDisplay(): void

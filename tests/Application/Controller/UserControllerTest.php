@@ -626,6 +626,9 @@ class UserControllerTest extends AbstractApplicationTestCase
 
         $this->client->request('GET', $this->router->generate('user-edit-roles', ['id' => $user->getId()]));
         $this->assertResponseStatusCodeSame(403);
+        $this->assertSelectorTextContains('#access_denied h1', 'Access Denied.');
+        $this->assertSelectorExists('#access_denied img[src="/images/403.jpeg"]');
+        $this->assertSelectorExists('#access_denied a.btn[href="/"]');
 
         $this->client->request('GET', $this->router->generate('user-edit-roles'));
         $this->assertResponseStatusCodeSame(403);
@@ -667,6 +670,29 @@ class UserControllerTest extends AbstractApplicationTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertInputValueSame('edit_user[email]', $userEmail);
+    }
+
+    public static function protectedPagesDataProvider(): \Generator
+    {
+        yield 'admin dashboard' => ['/administrator'];
+        yield 'admin users' => ['/administrator/users'];
+        yield 'own roles' => ['/user/roles'];
+        yield 'user profile' => ['/user/general'];
+        yield 'password' => ['/user/password'];
+        yield 'other user profile' => ['/user/general/1'];
+    }
+
+    /**
+     * @dataProvider protectedPagesDataProvider
+     */
+    public function testAnonymousUserSeesNotFoundPageOnProtectedPages(string $url): void
+    {
+        $this->client->request('GET', $url);
+
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSelectorTextContains('h1', 'Page not found.');
+        $this->assertSelectorExists('img[src="/images/404.jpeg"]');
+        $this->assertSelectorNotExists('#access_denied');
     }
 
     public function testRegisterFormHasCaptcha(): void
