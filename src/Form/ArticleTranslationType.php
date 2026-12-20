@@ -75,15 +75,15 @@ class ArticleTranslationType extends AbstractType
             ])
         ;
 
-        $builder->addEventListener(FormEvents::PRE_SET_DATA, $this->buildImage(...));
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, fn (FormEvent $event) => $this->buildImage($event, $options['autosave']));
         $builder->addEventListener(FormEvents::PRE_SET_DATA, $this->buildLocale(...));
     }
 
-    private function buildImage(FormEvent $event): void
+    private function buildImage(FormEvent $event, bool $autosave): void
     {
         /** @var ArticleTranslation $articleTranslation */
         $articleTranslation = $event->getData();
-        $required = null === $articleTranslation->getId();
+        $required = !$autosave && null === $articleTranslation->getId();
 
         $constraints = [
             new Image(),
@@ -148,6 +148,8 @@ class ArticleTranslationType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => ArticleTranslation::class,
+            'autosave' => false,
         ]);
+        $resolver->setAllowedTypes('autosave', 'bool');
     }
 }

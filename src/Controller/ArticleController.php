@@ -248,14 +248,14 @@ class ArticleController extends AbstractController
     /**
      * @return FormInterface<array{article: Article, translation: ArticleTranslation}>
      */
-    private function buildForm(Article $article, ArticleTranslation $articleTranslation): FormInterface
+    private function buildForm(Article $article, ArticleTranslation $articleTranslation, bool $autosave = false): FormInterface
     {
         return $this->createFormBuilder([
             'article' => $article,
             'translation' => $articleTranslation,
         ])
             ->add('article', ArticleType::class)
-            ->add('translation', ArticleTranslationType::class)
+            ->add('translation', ArticleTranslationType::class, ['autosave' => $autosave])
             ->getForm();
     }
 
@@ -263,8 +263,19 @@ class ArticleController extends AbstractController
     {
         try {
             $translation = $this->getTranslationObject($request);
-            $form = $this->buildForm($translation->getArticle(), $translation);
+            $form = $this->buildForm($translation->getArticle(), $translation, true);
             $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                $this->entityManager->clear();
+                $errors = [];
+                foreach ($form->getErrors(true) as $error) {
+                    $errors[] = $error->getMessage();
+                }
+
+                return $this->json([
+                    'error' => implode(' ', array_unique($errors)),
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
             $translation->setDraft(true);
             $this->entityManager->persist($translation);
             $this->entityManager->flush();

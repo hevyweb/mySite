@@ -351,6 +351,7 @@ class ArticleControllerTest extends AbstractApplicationTestCase
                     'slug' => 'autosaved-slug',
                     'tags' => 'tag1',
                 ],
+                '_token' => $this->getFormToken(),
             ],
         ]);
 
@@ -382,6 +383,7 @@ class ArticleControllerTest extends AbstractApplicationTestCase
                     'slug' => 'autosaved-slug',
                     'tags' => 'tag1',
                 ],
+                '_token' => $this->getFormToken(),
             ],
         ]);
 
@@ -408,10 +410,107 @@ class ArticleControllerTest extends AbstractApplicationTestCase
                     'slug' => '',
                     'tags' => '',
                 ],
+                '_token' => $this->getFormToken(),
             ],
         ]);
 
-        $this->assertResponseStatusCodeSame(Response::HTTP_INTERNAL_SERVER_ERROR);
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        $this->assertSame(0, $this->entityManager->getRepository(Article::class)->count(['slug' => '']));
+    }
+
+    public function testArticleFormAutosaveRejectsInvalidData(): void
+    {
+        $this->logInAdmin();
+        /** @var ArticleTranslation $translation */
+        $translation = $this->entityManager->getRepository(ArticleTranslation::class)->findOneBy(['locale' => 'en']);
+        $originalTitle = $translation->getTitle();
+
+        $this->client->request('POST', $this->router->generate('article-form-update', ['id' => $translation->getId()]), [
+            'form' => [
+                'translation' => [
+                    'title' => str_repeat('a', 256),
+                    'body' => 'Autosaved body content.',
+                    'locale' => 'en',
+                    'preview' => 'Autosaved preview.',
+                ],
+                'article' => [
+                    'slug' => 'autosaved-slug',
+                    'tags' => 'tag1',
+                ],
+                '_token' => $this->getFormToken(),
+            ],
+        ]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        $responseData = json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertIsArray($responseData);
+        $this->assertStringContainsString('This value is too long.', (string) $responseData['error']);
+
+        $this->entityManager->clear();
+        $updatedTranslation = $this->entityManager->getRepository(ArticleTranslation::class)->find($translation->getId());
+        $this->assertSame($originalTitle, $updatedTranslation?->getTitle());
+    }
+
+    public function testArticleFormAutosaveRequiresCsrfToken(): void
+    {
+        $this->logInAdmin();
+        /** @var ArticleTranslation $translation */
+        $translation = $this->entityManager->getRepository(ArticleTranslation::class)->findOneBy(['locale' => 'en']);
+        $originalTitle = $translation->getTitle();
+
+        $this->client->request('POST', $this->router->generate('article-form-update', ['id' => $translation->getId()]), [
+            'form' => [
+                'translation' => [
+                    'title' => 'Autosaved Title',
+                    'body' => 'Autosaved body content.',
+                    'locale' => 'en',
+                    'preview' => 'Autosaved preview.',
+                ],
+                'article' => [
+                    'slug' => 'autosaved-slug',
+                    'tags' => 'tag1',
+                ],
+            ],
+        ]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        $this->entityManager->clear();
+        $updatedTranslation = $this->entityManager->getRepository(ArticleTranslation::class)->find($translation->getId());
+        $this->assertSame($originalTitle, $updatedTranslation?->getTitle());
+    }
+
+    public function testArticleFormAutosaveNewArticleWithoutImage(): void
+    {
+        $this->logInAdmin();
+        $this->client->request('POST', $this->router->generate('article-form-update'), [
+            'form' => [
+                'translation' => [
+                    'title' => 'Autosaved new article',
+                    'body' => 'Autosaved body content.',
+                    'locale' => 'en',
+                    'preview' => 'Autosaved preview.',
+                ],
+                'article' => [
+                    'slug' => 'autosaved-new-article',
+                    'tags' => 'tag1',
+                ],
+                '_token' => $this->getFormToken(),
+            ],
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $this->entityManager->clear();
+        $article = $this->entityManager->getRepository(Article::class)->findOneBySlug('autosaved-new-article');
+        $this->assertInstanceOf(Article::class, $article);
+        $this->assertTrue($article->getArticleTranslation('en')?->isDraft());
+    }
+
+    private function getFormToken(): string
+    {
+        $crawler = $this->client->request('GET', $this->router->generate('article-create'));
+
+        return (string) $crawler->filter('input[name="form[_token]"]')->attr('value');
     }
 
     public function testArticleDeleteSingle(): void
