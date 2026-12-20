@@ -5,6 +5,8 @@ namespace App\Tests\Application\Controller;
 use App\Entity\Condolence;
 use App\Entity\Grave;
 use App\Entity\PersonPhoto;
+use App\Service\FileSystem\FileManagerInterface;
+use App\Service\ImageService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -268,6 +270,49 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $this->assertNotFalse($photo->first(), 'Photo should be found in the database.');
     }
 
+    public function testPhotosCreateRemovesSavedFileWhenThumbnailFails(): void
+    {
+        $this->logInAdmin();
+
+        $grave = $this->em->getRepository(Grave::class)->findOneBy([
+            'firstName' => 'Michael',
+            'lastName' => 'Jackson',
+        ]);
+        $this->assertNotNull($grave);
+        $graveId = $grave->getId();
+        $photosCount = $grave->getPersonPhotos()->count();
+
+        $imagesDir = (string) static::getContainer()->getParameter('images_necropolis');
+
+        $fileManager = $this->createMock(FileManagerInterface::class);
+        $fileManager->expects($this->once())->method('save')->willReturn('failed-photo.jpg');
+        $fileManager->expects($this->never())->method('saveFileContents');
+        $fileManager->expects($this->once())->method('remove')->with('failed-photo.jpg', $imagesDir);
+
+        $imageService = $this->createMock(ImageService::class);
+        $imageService->expects($this->once())->method('thumbnail')->willThrowException(new \RuntimeException('Thumbnail failed.'));
+
+        $this->client->disableReboot();
+        static::getContainer()->set(FileManagerInterface::class, $fileManager);
+        static::getContainer()->set(ImageService::class, $imageService);
+
+        $crawler = $this->client->request('GET', '/administrator/grave/'.$graveId.'/photos');
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Save Photo')->form();
+        /* @phpstan-ignore offsetAssign.valueType */
+        $form['grave_photo[filename]'] = new UploadedFile(__DIR__.'/Resource/test_test.jpg', 'gallery_test.jpg', 'image/jpeg', null, true);
+        $form['grave_photo[description]'] = 'Photo that fails to save';
+        $form['grave_photo[shootingDate]'] = '2023-11-23';
+        $this->client->submit($form);
+
+        $this->assertResponseRedirects('/administrator/grave/'.$graveId.'/photos');
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(PersonPhoto::class)->findOneBy(['description' => 'Photo that fails to save']));
+        $this->assertCount($photosCount, $this->em->getRepository(Grave::class)->find($graveId)->getPersonPhotos());
+    }
+
     public function testPhotosList(): void
     {
         $grave = $this->em->getRepository(Grave::class)->findOneBy([
@@ -391,6 +436,43 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $this->em->clear();
         $deletedPhoto = $this->em->getRepository(PersonPhoto::class)->find($photoId);
         $this->assertNull($deletedPhoto);
+    }
+
+    /**
+     * @return \Generator<string, array{0: array<string, string>}>
+     */
+    public static function invalidCsrfTokenDataProvider(): \Generator
+    {
+        yield 'invalid token' => [['_token' => 'invalid']];
+        yield 'empty token' => [['_token' => '']];
+        yield 'missing token' => [[]];
+    }
+
+    /**
+     * @param array<string, string> $tokenData
+     *
+     * @dataProvider invalidCsrfTokenDataProvider
+     */
+    public function testPhotosDeleteInvalidToken(array $tokenData): void
+    {
+        $this->logInAdmin();
+
+        $grave = $this->em->getRepository(Grave::class)->findOneBy([
+            'firstName' => 'Michael',
+            'lastName' => 'Jackson',
+        ]);
+        $this->assertNotNull($grave);
+        $photo = $grave->getPersonPhotos()->first();
+        $this->assertNotFalse($photo, 'Grave must have a photo to test deletion.');
+        $photoId = $photo->getId();
+
+        $this->client->request('POST', '/administrator/grave/'.$grave->getId().'/photos/'.$photoId.'/delete', $tokenData);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSelectorTextContains('#access_denied h1', 'Access Denied.');
+
+        $this->em->clear();
+        $this->assertNotNull($this->em->getRepository(PersonPhoto::class)->find($photoId));
     }
 
     public function testPhotosDeleteGraveNotFound(): void
@@ -643,6 +725,30 @@ class NecropolisControllerTest extends AbstractApplicationTestCase
         $this->em->clear();
         $deletedCondolence = $this->em->getRepository(Condolence::class)->find($condolenceId);
         $this->assertNull($deletedCondolence);
+    }
+
+    /**
+     * @param array<string, string> $tokenData
+     *
+     * @dataProvider invalidCsrfTokenDataProvider
+     */
+    public function testCondolencesDeleteInvalidToken(array $tokenData): void
+    {
+        $this->logInAdmin();
+
+        $condolence = $this->em->getRepository(Condolence::class)->findOneBy([
+            'name' => 'John Doe',
+        ]);
+        $this->assertNotNull($condolence);
+        $condolenceId = $condolence->getId();
+
+        $this->client->request('POST', '/administrator/grave/'.$condolence->getGrave()->getId().'/condolences/'.$condolenceId.'/delete', $tokenData);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSelectorTextContains('#access_denied h1', 'Access Denied.');
+
+        $this->em->clear();
+        $this->assertNotNull($this->em->getRepository(Condolence::class)->find($condolenceId));
     }
 
     public function testCondolencesDeleteNotFound(): void
